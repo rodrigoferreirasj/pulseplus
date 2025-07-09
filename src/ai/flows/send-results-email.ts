@@ -156,7 +156,7 @@ const sendResultsEmailFlow = ai.defineFlow(
     });
 
     const mailOptions = {
-      from: `CommAssess <${EMAIL_FROM}>`,
+      from: `Pulse+ <${EMAIL_FROM}>`,
       to: EMAIL_TO,
       subject: `Novo Resultado de Avaliação: ${userInfo.firstName} ${userInfo.lastName}`,
       html: generateHtmlBody(userInfo, results),
