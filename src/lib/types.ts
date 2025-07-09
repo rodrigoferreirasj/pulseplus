@@ -5,6 +5,7 @@ export interface Question {
   type: 'scale' | 'sjt';
   assessment: 'SocialStyle' | 'CQ';
   options?: { id: string; text: string }[];
+  example?: string;
 }
 
 // ================== Social Style Types ==================

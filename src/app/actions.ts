@@ -1,6 +1,6 @@
 'use server';
 
-import { ASSESSMENT_QUESTIONS } from '@/lib/constants';
+import { ALL_QUESTIONS } from '@/lib/constants';
 import type { SocialStyleResultData, CQResultData, CombinedResults, StyleScores, CQDimension, CQScores, CQScore } from '@/lib/types';
 
 // =================================================================
@@ -81,7 +81,7 @@ export async function getAssessmentResults(
     let cqTotalScore = 0;
 
     // ------------ Process All Answers ------------
-    ASSESSMENT_QUESTIONS.forEach(question => {
+    ALL_QUESTIONS.forEach(question => {
       const answer = answers[question.id];
       if (!answer) {
         throw new Error(`No answer provided for question ${question.id}`);

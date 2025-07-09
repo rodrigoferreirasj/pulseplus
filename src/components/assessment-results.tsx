@@ -1,8 +1,8 @@
 import type { CombinedResults, SocialStyleResultData, CQScores } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { RotateCcw, BrainCircuit, Users, Target, Smile, HelpCircle, BarChartHorizontal, CheckCircle2, TrendingUp, BookOpen } from 'lucide-react';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts"
+import { RotateCcw, BrainCircuit, Users, Target, Smile, HelpCircle, CheckCircle2, BarChartHorizontal } from 'lucide-react';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 
@@ -14,7 +14,7 @@ interface AssessmentResultsProps {
 const styleDetails = {
     Driver: {
         Icon: Target,
-        color: 'text-red-500',
+        color: 'text-red-400',
         bgColor: 'bg-red-500/10',
         description: 'Focado em resultados, direto e decidido. Gosta de controle e age com rapidez para atingir objetivos. Pode ser visto como exigente e impaciente.',
         strengths: ['Decidido', 'Eficiente', 'Focado em metas'],
@@ -22,7 +22,7 @@ const styleDetails = {
     },
     Expressive: {
         Icon: Smile,
-        color: 'text-yellow-500',
+        color: 'text-yellow-400',
         bgColor: 'bg-yellow-500/10',
         description: 'Entusiasmado, sociável e otimista. Gosta de interagir, compartilhar ideias e inspirar os outros. Pode ser impulsivo e desorganizado.',
         strengths: ['Criativo', 'Motivador', 'Sociável'],
@@ -30,7 +30,7 @@ const styleDetails = {
     },
     Amiable: {
         Icon: Users,
-        color: 'text-green-500',
+        color: 'text-green-400',
         bgColor: 'bg-green-500/10',
         description: 'Calmo, cooperativo e paciente. Valoriza relacionamentos e harmonia. Gosta de apoiar os outros e trabalha bem em equipe. Pode evitar conflitos e demorar a decidir.',
         strengths: ['Colaborativo', 'Bom ouvinte', 'Leal'],
@@ -38,7 +38,7 @@ const styleDetails = {
     },
     Analytical: {
         Icon: BrainCircuit,
-        color: 'text-blue-500',
+        color: 'text-blue-400',
         bgColor: 'bg-blue-500/10',
         description: 'Preciso, lógico e sistemático. Gosta de analisar dados, seguir processos e tomar decisões baseadas em fatos. Pode ser visto como perfeccionista e distante.',
         strengths: ['Preciso', 'Organizado', 'Lógico'],
@@ -46,7 +46,7 @@ const styleDetails = {
     },
     Indeterminado: {
         Icon: HelpCircle,
-        color: 'text-gray-500',
+        color: 'text-gray-400',
         bgColor: 'bg-gray-500/10',
         description: 'Seu estilo de comunicação parece ser uma mistura equilibrada das diferentes características. Isso pode indicar grande flexibilidade e adaptação a diversas situações.',
         strengths: ['Flexível', 'Adaptável'],
@@ -61,54 +61,62 @@ const ratingColors: Record<string, string> = {
     'Atenção recomendada': 'bg-red-500'
 };
 
+const cqDimensionDetails: Record<string, string> = {
+    'Escuta e Interpretação': 'Sua capacidade de ouvir ativamente, entender e reter informações.',
+    'Clareza na Comunicação': 'Quão bem você estrutura e transmite suas ideias de forma objetiva.',
+    'Comunicação Não-Verbal e Entonação': 'O uso de gestos, postura e tom de voz para reforçar sua mensagem.',
+    'Empatia e Sensibilidade': 'Sua habilidade de reconhecer e se conectar com as emoções dos outros.',
+    'Feedback e Assertividade': 'Como você dá e recebe feedback, e defende suas necessidades de forma construtiva.',
+    'Situações Comportamentais (CQ)': 'Sua performance em cenários práticos de comunicação interpessoal.',
+}
+
 
 const SocialStyleResults = ({ results }: { results: SocialStyleResultData }) => {
     const details = styleDetails[results.dominantStyle];
     const chartData = [
-        { name: "Assertividade", value: results.assertivenessScore, fill: "hsl(var(--chart-1))" },
-        { name: "Responsividade", value: results.responsivenessScore, fill: "hsl(var(--chart-2))" },
+        { name: "Assertividade", value: results.assertivenessScore },
+        { name: "Responsividade", value: results.responsivenessScore },
     ];
 
     return (
-        <div className="space-y-6">
-            <Card>
-                <CardHeader className="text-center">
-                    <CardTitle className="font-headline text-3xl md:text-4xl">Seu Social Style é</CardTitle>
-                    <div className={`mt-4 flex items-center justify-center gap-3 font-headline text-4xl md:text-5xl font-bold ${details.color}`}>
-                        <details.Icon className="h-10 w-10" />
-                        <h2>{results.dominantStyle}</h2>
+        <Card className="bg-card text-card-foreground">
+            <CardHeader className="text-center">
+                <CardTitle className="font-headline text-3xl md:text-4xl">Seu Social Style</CardTitle>
+                <div className={`mt-4 flex items-center justify-center gap-3 font-headline text-4xl md:text-5xl font-bold ${details.color}`}>
+                    <details.Icon className="h-10 w-10" />
+                    <h2>{results.dominantStyle}</h2>
+                </div>
+            </CardHeader>
+            <CardContent className="text-center text-card-foreground/80 px-8 pb-8">
+               <p>{details.description}</p>
+            </CardContent>
+
+            <Separator className="bg-border" />
+
+            <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                 <div className="space-y-4">
+                    <CardTitle className="font-headline text-xl flex items-center gap-2"><BarChartHorizontal/> Dimensões</CardTitle>
+                    <div className="space-y-3">
+                    {chartData.map(item => (
+                        <div key={item.name}>
+                             <div className="flex justify-between items-baseline mb-1">
+                                <span className="text-sm font-medium">{item.name}</span>
+                                <span className="text-lg font-bold text-primary">{item.value.toFixed(1)}</span>
+                            </div>
+                            <div className="w-full bg-muted rounded-full h-4 relative">
+                                <div 
+                                    className="h-4 rounded-full bg-primary"
+                                    style={{ width: `${(item.value / 5) * 100}%` }}
+                                />
+                            </div>
+                        </div>
+                    ))}
                     </div>
-                </CardHeader>
-                <CardContent className="text-center text-muted-foreground px-8 pb-8">
-                   <p>{details.description}</p>
-                </CardContent>
-            </Card>
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle className="font-headline text-xl flex items-center gap-2"><BarChartHorizontal/> Pontuações</CardTitle>
-                         <CardDescription>Seus níveis de Assertividade e Responsividade.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                         <ResponsiveContainer width="100%" height={120}>
-                            <BarChart data={chartData} layout="vertical" margin={{ left: 20 }}>
-                                <XAxis type="number" domain={[0, 5]} hide />
-                                <YAxis type="category" dataKey="name" width={100} tickLine={false} axisLine={false} />
-                                <Tooltip cursor={{ fill: 'hsl(var(--muted))' }} />
-                                <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={30}>
-                                </Bar>
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </CardContent>
-                </Card>
-
-                <Card className={details.bgColor}>
-                    <CardHeader>
-                        <CardTitle className="font-headline text-xl flex items-center gap-2"><CheckCircle2/> Características</CardTitle>
-                         <CardDescription>Pontos fortes e a desenvolver do seu estilo.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid grid-cols-2 gap-4 text-sm">
+                <div className={`p-4 rounded-lg ${details.bgColor}`}>
+                    <CardTitle className="font-headline text-xl flex items-center gap-2 mb-3"><CheckCircle2/> Características</CardTitle>
+                    <div className="grid grid-cols-2 gap-4 text-sm text-card-foreground">
                         <div>
                             <h4 className="font-semibold mb-2">Pontos Fortes</h4>
                             <ul className="list-disc list-inside space-y-1">
@@ -121,10 +129,10 @@ const SocialStyleResults = ({ results }: { results: SocialStyleResultData }) => 
                                 {details.weaknesses.map(w => <li key={w}>{w}</li>)}
                             </ul>
                         </div>
-                    </CardContent>
-                </Card>
-            </div>
-        </div>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
     )
 }
 
@@ -132,28 +140,32 @@ const CQResults = ({ results }: { results: CQScores }) => {
     const data = Object.entries(results).map(([name, value]) => ({ name, score: value.score, rating: value.rating }));
     
     return (
-        <Card>
+        <Card className="bg-card text-card-foreground">
             <CardHeader>
                 <CardTitle className="font-headline text-3xl md:text-4xl text-center">Seu Quociente de Comunicação (CQ)</CardTitle>
-                <CardDescription className="text-center">
+                <CardDescription className="text-center text-card-foreground/80">
                     Uma análise detalhada das suas competências de comunicação.
                 </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                  {data.map(({ name, score, rating }) => (
-                    <div key={name} className="space-y-2">
-                        <div className="flex justify-between items-center">
-                            <p className="font-medium">{name}</p>
-                            <div className="flex items-center gap-2">
-                                <p className="text-lg font-bold">{name.includes('Situacionais') ? `${score}/25` : score.toFixed(1)}</p>
+                    <div key={name} className="p-4 rounded-lg bg-muted/50 border border-border flex flex-col justify-between">
+                        <div>
+                            <div className="flex justify-between items-start mb-2">
+                                <p className="font-semibold text-base">{name}</p>
                                 <Badge variant="default" className={`${ratingColors[rating]}`}>{rating}</Badge>
                             </div>
+                             <p className="text-sm text-card-foreground/70 mb-4">{cqDimensionDetails[name]}</p>
                         </div>
-                        <div className="w-full bg-muted rounded-full h-2.5">
-                            <div 
-                                className={`h-2.5 rounded-full ${ratingColors[rating]}`}
-                                style={{ width: `${(score / (name.includes('Situacionais') ? 25 : 5)) * 100}%` }}
-                            ></div>
+                        
+                        <div className="space-y-2">
+                             <p className="text-right text-2xl font-bold text-primary">{name.includes('Situacionais') ? `${score}` : score.toFixed(1)}<span className="text-sm font-normal text-card-foreground/70">/{name.includes('Situacionais') ? 25 : 5}</span></p>
+                            <div className="w-full bg-border rounded-full h-2.5">
+                                <div 
+                                    className={`h-2.5 rounded-full ${ratingColors[rating]}`}
+                                    style={{ width: `${(score / (name.includes('Situacionais') ? 25 : 5)) * 100}%` }}
+                                ></div>
+                            </div>
                         </div>
                     </div>
                 ))}
@@ -165,13 +177,11 @@ const CQResults = ({ results }: { results: CQScores }) => {
 
 export function AssessmentResults({ results, onRestart }: AssessmentResultsProps) {
     return (
-        <div className="animate-in fade-in duration-500 w-full max-w-4xl mx-auto space-y-8">
+        <div className="animate-in fade-in duration-500 w-full max-w-6xl mx-auto space-y-8">
             <div className="text-center">
                 <h1 className="font-headline text-4xl md:text-5xl font-bold">Seus Resultados</h1>
                 <p className="text-muted-foreground mt-2 text-lg">Aqui está a análise completa do seu perfil de comunicação.</p>
             </div>
-
-            <Separator />
             
             <section id="social-style">
                 <SocialStyleResults results={results.socialStyle} />
@@ -183,8 +193,8 @@ export function AssessmentResults({ results, onRestart }: AssessmentResultsProps
                  <CQResults results={results.cq.scores} />
             </section>
             
-            <div className="text-center mt-8">
-                <Button variant="outline" onClick={onRestart}>
+            <div className="text-center my-8">
+                <Button variant="outline" onClick={onRestart} className="text-foreground border-foreground/50 hover:bg-muted/50 hover:text-foreground">
                     <RotateCcw className="mr-2 h-4 w-4" />
                     Refazer Teste
                 </Button>
