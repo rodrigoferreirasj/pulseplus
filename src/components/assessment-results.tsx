@@ -1,11 +1,13 @@
-import type { SocialStyleResults, StyleScores } from '@/lib/types';
+import type { CombinedResults, SocialStyleResultData, CQScores } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { RotateCcw, BrainCircuit, Users, Target, Smile, HelpCircle, BarChartHorizontal, CheckCircle2 } from 'lucide-react';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
+import { RotateCcw, BrainCircuit, Users, Target, Smile, HelpCircle, BarChartHorizontal, CheckCircle2, TrendingUp, BookOpen } from 'lucide-react';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts"
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 
 interface AssessmentResultsProps {
-  results: SocialStyleResults;
+  results: CombinedResults;
   onRestart: () => void;
 }
 
@@ -52,23 +54,29 @@ const styleDetails = {
     }
 };
 
-export function AssessmentResults({ results, onRestart }: AssessmentResultsProps) {
-    const { dominantStyle, assertivenessScore, responsivenessScore, styleScores } = results;
-    const details = styleDetails[dominantStyle];
+const ratingColors: Record<string, string> = {
+    'Excelente': 'bg-green-500',
+    'Bom': 'bg-blue-500',
+    'Razoável': 'bg-yellow-500',
+    'Atenção recomendada': 'bg-red-500'
+};
 
+
+const SocialStyleResults = ({ results }: { results: SocialStyleResultData }) => {
+    const details = styleDetails[results.dominantStyle];
     const chartData = [
-        { name: "Assertividade", value: assertivenessScore, fill: "hsl(var(--primary))" },
-        { name: "Responsividade", value: responsivenessScore, fill: "hsl(var(--accent))" },
+        { name: "Assertividade", value: results.assertivenessScore, fill: "hsl(var(--chart-1))" },
+        { name: "Responsividade", value: results.responsivenessScore, fill: "hsl(var(--chart-2))" },
     ];
 
     return (
-        <div className="animate-in fade-in duration-500 w-full max-w-4xl mx-auto space-y-6">
+        <div className="space-y-6">
             <Card>
                 <CardHeader className="text-center">
                     <CardTitle className="font-headline text-3xl md:text-4xl">Seu Social Style é</CardTitle>
                     <div className={`mt-4 flex items-center justify-center gap-3 font-headline text-4xl md:text-5xl font-bold ${details.color}`}>
                         <details.Icon className="h-10 w-10" />
-                        <h2>{dominantStyle}</h2>
+                        <h2>{results.dominantStyle}</h2>
                     </div>
                 </CardHeader>
                 <CardContent className="text-center text-muted-foreground px-8 pb-8">
@@ -87,6 +95,7 @@ export function AssessmentResults({ results, onRestart }: AssessmentResultsProps
                             <BarChart data={chartData} layout="vertical" margin={{ left: 20 }}>
                                 <XAxis type="number" domain={[0, 5]} hide />
                                 <YAxis type="category" dataKey="name" width={100} tickLine={false} axisLine={false} />
+                                <Tooltip cursor={{ fill: 'hsl(var(--muted))' }} />
                                 <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={30}>
                                 </Bar>
                             </BarChart>
@@ -115,7 +124,65 @@ export function AssessmentResults({ results, onRestart }: AssessmentResultsProps
                     </CardContent>
                 </Card>
             </div>
+        </div>
+    )
+}
 
+const CQResults = ({ results }: { results: CQScores }) => {
+    const data = Object.entries(results).map(([name, value]) => ({ name, score: value.score, rating: value.rating }));
+    
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-3xl md:text-4xl text-center">Seu Quociente de Comunicação (CQ)</CardTitle>
+                <CardDescription className="text-center">
+                    Uma análise detalhada das suas competências de comunicação.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                 {data.map(({ name, score, rating }) => (
+                    <div key={name} className="space-y-2">
+                        <div className="flex justify-between items-center">
+                            <p className="font-medium">{name}</p>
+                            <div className="flex items-center gap-2">
+                                <p className="text-lg font-bold">{name.includes('Situacionais') ? `${score}/25` : score.toFixed(1)}</p>
+                                <Badge variant="default" className={`${ratingColors[rating]}`}>{rating}</Badge>
+                            </div>
+                        </div>
+                        <div className="w-full bg-muted rounded-full h-2.5">
+                            <div 
+                                className={`h-2.5 rounded-full ${ratingColors[rating]}`}
+                                style={{ width: `${(score / (name.includes('Situacionais') ? 25 : 5)) * 100}%` }}
+                            ></div>
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+    );
+};
+
+
+export function AssessmentResults({ results, onRestart }: AssessmentResultsProps) {
+    return (
+        <div className="animate-in fade-in duration-500 w-full max-w-4xl mx-auto space-y-8">
+            <div className="text-center">
+                <h1 className="font-headline text-4xl md:text-5xl font-bold">Seus Resultados</h1>
+                <p className="text-muted-foreground mt-2 text-lg">Aqui está a análise completa do seu perfil de comunicação.</p>
+            </div>
+
+            <Separator />
+            
+            <section id="social-style">
+                <SocialStyleResults results={results.socialStyle} />
+            </section>
+            
+            <Separator />
+
+            <section id="cq-results">
+                 <CQResults results={results.cq.scores} />
+            </section>
+            
             <div className="text-center mt-8">
                 <Button variant="outline" onClick={onRestart}>
                     <RotateCcw className="mr-2 h-4 w-4" />

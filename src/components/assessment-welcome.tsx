@@ -9,16 +9,18 @@ interface AssessmentWelcomeProps {
 export function AssessmentWelcome({ onStart }: AssessmentWelcomeProps) {
   return (
     <div className="flex animate-in fade-in duration-500">
-      <Card className="w-full max-w-2xl mx-auto">
+      <Card className="w-full max-w-3xl mx-auto">
         <CardHeader className="text-center">
-          <CardTitle className="font-headline text-3xl md:text-4xl">Social Style – Teste de Perfil</CardTitle>
+          <CardTitle className="font-headline text-3xl md:text-4xl">Teste de Perfil de Comunicação</CardTitle>
           <CardDescription className="text-base pt-2">
-            Descubra seu estilo de comunicação predominante para melhorar suas interações.
+            Descubra seu estilo de comunicação e seu quociente de comunicação (CQ) para melhorar suas interações.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center">
           <p className="mb-6 text-muted-foreground">
-            Para cada item, selecione a alternativa que melhor descreve seu comportamento habitual. Seja honesto(a) para obter o resultado mais preciso.
+            Este teste completo de 60 perguntas avaliará dois aspectos-chave: seu **Social Style** (como você age e reage) e seu **Quociente de Comunicação** (suas habilidades).
+            <br />
+            Seja honesto(a) para obter o resultado mais preciso.
           </p>
           <Button size="lg" onClick={onStart}>
             Começar Teste

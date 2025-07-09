@@ -32,6 +32,16 @@ export function AssessmentQuestion({
   const progress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
 
+  const getSectionTitle = () => {
+    if (question.assessment === 'SocialStyle') {
+      return `Parte 1: Social Style`;
+    }
+    if (question.assessment === 'CQ') {
+      return `Parte 2: Quociente de Comunicação (CQ)`;
+    }
+    return '';
+  }
+
   const renderAnswerOptions = () => {
     if (question.type === 'scale') {
       return (
@@ -75,8 +85,11 @@ export function AssessmentQuestion({
     <div className="animate-in fade-in duration-500 w-full max-w-3xl mx-auto">
       <Card>
         <CardHeader>
-          <div className="mb-4">
-            <p className="text-sm font-medium text-primary mb-2">
+           <div className="mb-4">
+            <p className="text-sm font-semibold text-primary mb-1">
+              {getSectionTitle()}
+            </p>
+             <p className="text-sm font-medium text-muted-foreground mb-2">
               {question.category} - Pergunta {currentQuestionIndex + 1} de {totalQuestions}
             </p>
             <Progress value={progress} className="w-full" />

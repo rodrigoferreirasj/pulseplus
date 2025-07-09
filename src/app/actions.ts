@@ -1,9 +1,11 @@
 'use server';
 
 import { ASSESSMENT_QUESTIONS } from '@/lib/constants';
-import type { SocialStyleResults, StyleScores } from '@/lib/types';
+import type { SocialStyleResultData, CQResultData, CombinedResults, StyleScores, CQDimension, CQScores, CQScore } from '@/lib/types';
 
-// Points for each style in Section C
+// =================================================================
+// Social Style Calculation Logic
+// =================================================================
 const STYLE_POINTS: Record<string, 'Driver' | 'Analytical' | 'Expressive' | 'Amiable'> = {
   A: 'Driver',
   B: 'Analytical',
@@ -11,13 +13,12 @@ const STYLE_POINTS: Record<string, 'Driver' | 'Analytical' | 'Expressive' | 'Ami
   D: 'Amiable',
 };
 
-// Threshold to determine high/low assertiveness/responsiveness
-const SCORE_THRESHOLD = 3.0; 
+const SCORE_THRESHOLD = 3.0;
 
 function determineDominantStyle(
   assertiveness: number,
   responsiveness: number
-): SocialStyleResults['dominantStyle'] {
+): SocialStyleResultData['dominantStyle'] {
   if (assertiveness > SCORE_THRESHOLD && responsiveness <= SCORE_THRESHOLD) return 'Driver';
   if (assertiveness > SCORE_THRESHOLD && responsiveness > SCORE_THRESHOLD) return 'Expressive';
   if (assertiveness <= SCORE_THRESHOLD && responsiveness > SCORE_THRESHOLD) return 'Amiable';
@@ -25,55 +26,136 @@ function determineDominantStyle(
   return 'Indeterminado'; // Fallback
 }
 
+// =================================================================
+// Communication Quotient (CQ) Calculation Logic
+// =================================================================
+const CQ_SITUATIONAL_POINTS: Record<string, number> = {
+  A: 2, B: 5, C: 4, D: 1,
+};
+const CQ_SITUATIONAL_POINTS_Q28: Record<string, number> = {
+  A: 2, B: 5, C: 1, D: 4
+};
+const CQ_SITUATIONAL_POINTS_Q29: Record<string, number> = {
+  A: 4, B: 5, C: 1, D: 2
+};
+
+
+function getCQRating(score: number): CQScore['rating'] {
+  if (score >= 4.5) return 'Excelente';
+  if (score >= 3.5) return 'Bom';
+  if (score >= 2.5) return 'Razoável';
+  return 'Atenção recomendada';
+}
+
+function getCQSituationalRating(score: number): CQScore['rating'] {
+    if (score >= 23) return 'Excelente'; // Adjusted thresholds for total points
+    if (score >= 18) return 'Bom';
+    if (score >= 12) return 'Razoável';
+    return 'Atenção recomendada';
+}
+
+
+// =================================================================
+// Main Assessment Calculation Function
+// =================================================================
 export async function getAssessmentResults(
   answers: Record<string, string>
-): Promise<SocialStyleResults | { error: string }> {
+): Promise<CombinedResults | { error: string }> {
   try {
-    const scores = {
+    // ------------ Social Style Initialization ------------
+    const ssScores = {
       assertiveness: [] as number[],
       responsiveness: [] as number[],
-      styles: {
-        Driver: 0,
-        Analytical: 0,
-        Expressive: 0,
-        Amiable: 0,
-      } as StyleScores,
+      styles: { Driver: 0, Analytical: 0, Expressive: 0, Amiable: 0 } as StyleScores,
     };
 
+    // ------------ CQ Initialization ------------
+    const cqScores: Record<CQDimension, number[]> = {
+      'Escuta e Interpretação': [],
+      'Clareza na Comunicação': [],
+      'Comunicação Não-Verbal e Entonação': [],
+      'Empatia e Sensibilidade': [],
+      'Feedback e Assertividade': [],
+      'Situações Comportamentais (CQ)': [],
+    };
+    let cqTotalScore = 0;
+
+    // ------------ Process All Answers ------------
     ASSESSMENT_QUESTIONS.forEach(question => {
       const answer = answers[question.id];
       if (!answer) {
         throw new Error(`No answer provided for question ${question.id}`);
       }
 
-      if (question.category === 'Assertividade') {
-        scores.assertiveness.push(parseInt(answer, 10));
-      } else if (question.category === 'Responsividade') {
-        scores.responsiveness.push(parseInt(answer, 10));
-      } else if (question.category === 'Situações Comportamentais') {
-        const style = STYLE_POINTS[answer];
-        if (style) {
-          scores.styles[style]++;
+      if (question.assessment === 'SocialStyle') {
+        if (question.category === 'Assertividade') {
+          ssScores.assertiveness.push(parseInt(answer, 10));
+        } else if (question.category === 'Responsividade') {
+          ssScores.responsiveness.push(parseInt(answer, 10));
+        } else if (question.category.startsWith('Situações Comportamentais')) {
+          const style = STYLE_POINTS[answer];
+          if (style) {
+            ssScores.styles[style]++;
+          }
         }
+      } else if (question.assessment === 'CQ') {
+         const cqCat = question.category as CQDimension;
+         if (question.type === 'scale') {
+            cqScores[cqCat].push(parseInt(answer, 10));
+         } else if (question.type === 'sjt') {
+            let points = 0;
+            if (question.id === 'cq_q28') {
+                points = CQ_SITUATIONAL_POINTS_Q28[answer] || 0;
+            } else if (question.id === 'cq_q29') {
+                points = CQ_SITUATIONAL_POINTS_Q29[answer] || 0;
+            }
+            else {
+                points = CQ_SITUATIONAL_POINTS[answer] || 0;
+            }
+            cqScores[cqCat].push(points);
+         }
       }
     });
 
-    const assertivenessAvg = scores.assertiveness.reduce((a, b) => a + b, 0) / scores.assertiveness.length;
-    const responsivenessAvg = scores.responsiveness.reduce((a, b) => a + b, 0) / scores.responsiveness.length;
-
+    // ------------ Finalize Social Style Results ------------
+    const assertivenessAvg = ssScores.assertiveness.reduce((a, b) => a + b, 0) / ssScores.assertiveness.length;
+    const responsivenessAvg = ssScores.responsiveness.reduce((a, b) => a + b, 0) / ssScores.responsiveness.length;
     const dominantStyle = determineDominantStyle(assertivenessAvg, responsivenessAvg);
-    
-    // Find the most frequently chosen style in Section C
-    const situationalStyle = (Object.keys(scores.styles) as Array<keyof StyleScores>).reduce((a, b) => scores.styles[a] > scores.styles[b] ? a : b);
+    const situationalStyle = (Object.keys(ssScores.styles) as Array<keyof StyleScores>).reduce((a, b) => ssScores.styles[a] > ssScores.styles[b] ? a : b);
 
-
-    return {
+    const socialStyle: SocialStyleResultData = {
       dominantStyle,
       assertivenessScore: parseFloat(assertivenessAvg.toFixed(1)),
       responsivenessScore: parseFloat(responsivenessAvg.toFixed(1)),
-      styleScores: scores.styles,
+      styleScores: ssScores.styles,
       situationalStyle: situationalStyle,
     };
+
+    // ------------ Finalize CQ Results ------------
+    const finalCQScores = {} as CQScores;
+    (Object.keys(cqScores) as CQDimension[]).forEach(dim => {
+        const scoreArr = cqScores[dim];
+        const total = scoreArr.reduce((a, b) => a + b, 0);
+        let finalScore = 0;
+
+        if(dim === 'Situações Comportamentais (CQ)') {
+            finalScore = total; // This is a sum, not an average
+            finalCQScores[dim] = { score: finalScore, rating: getCQSituationalRating(finalScore) };
+        } else {
+            finalScore = total / scoreArr.length;
+            finalCQScores[dim] = { score: parseFloat(finalScore.toFixed(1)), rating: getCQRating(finalScore) };
+        }
+        cqTotalScore += total;
+    });
+
+    const cq: CQResultData = {
+      scores: finalCQScores,
+      totalScore: cqTotalScore,
+    };
+
+    // ------------ Combine and Return ------------
+    return { socialStyle, cq };
+
   } catch (e) {
     console.error('Error getting assessment results:', e);
     const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';

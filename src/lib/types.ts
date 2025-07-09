@@ -1,10 +1,13 @@
 export interface Question {
   id: string;
   text: string;
-  category: 'Assertividade' | 'Responsividade' | 'Situações Comportamentais';
+  category: string;
   type: 'scale' | 'sjt';
+  assessment: 'SocialStyle' | 'CQ';
   options?: { id: string; text: string }[];
 }
+
+// ================== Social Style Types ==================
 
 export type StyleScores = {
   Driver: number;
@@ -13,10 +16,40 @@ export type StyleScores = {
   Amiable: number;
 };
 
-export interface SocialStyleResults {
+export interface SocialStyleResultData {
   dominantStyle: keyof StyleScores | 'Indeterminado';
   assertivenessScore: number;
   responsivenessScore: number;
   styleScores: StyleScores;
   situationalStyle: keyof StyleScores;
+}
+
+// ================== Communication Quotient Types ==================
+
+export type CQDimension = 
+  | 'Escuta e Interpretação'
+  | 'Clareza na Comunicação'
+  | 'Comunicação Não-Verbal e Entonação'
+  | 'Empatia e Sensibilidade'
+  | 'Feedback e Assertividade'
+  | 'Situações Comportamentais (CQ)';
+
+export type CQScore = {
+  score: number;
+  rating: 'Excelente' | 'Bom' | 'Razoável' | 'Atenção recomendada';
+};
+
+export type CQScores = Record<CQDimension, CQScore>;
+
+export interface CQResultData {
+  scores: CQScores;
+  totalScore: number;
+}
+
+
+// ================== Combined Results Type ==================
+
+export interface CombinedResults {
+  socialStyle: SocialStyleResultData;
+  cq: CQResultData;
 }
