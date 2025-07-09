@@ -1,3 +1,105 @@
+'use client';
+
+import { useState } from 'react';
+import { AssessmentQuestion } from '@/components/assessment-question';
+import { AssessmentResults } from '@/components/assessment-results';
+import { AssessmentShell } from '@/components/assessment-shell';
+import { AssessmentWelcome } from '@/components/assessment-welcome';
+import { getAssessmentResults } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
+import { ASSESSMENT_QUESTIONS } from '@/lib/constants';
+import type { AggregatedResults } from '@/lib/types';
+import { Loader2 } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+
+type AssessmentState = 'not-started' | 'in-progress' | 'submitting' | 'results-ready';
+
 export default function Home() {
-  return <></>;
+  const [assessmentState, setAssessmentState] = useState<AssessmentState>('not-started');
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [results, setResults] = useState<AggregatedResults | null>(null);
+  const { toast } = useToast();
+
+  const handleStart = () => {
+    setAssessmentState('in-progress');
+    setCurrentQuestionIndex(0);
+    setAnswers({});
+    setResults(null);
+  };
+
+  const handleAnswerChange = (answer: string) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [ASSESSMENT_QUESTIONS[currentQuestionIndex].id]: answer,
+    }));
+  };
+
+  const handleNext = () => {
+    if (currentQuestionIndex < ASSESSMENT_QUESTIONS.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+    }
+  };
+
+  const handleSubmit = async () => {
+    setAssessmentState('submitting');
+    const assessmentData = await getAssessmentResults(answers);
+
+    if ('error' in assessmentData) {
+      toast({
+        variant: 'destructive',
+        title: 'Analysis Failed',
+        description: assessmentData.error,
+      });
+      setAssessmentState('in-progress');
+    } else {
+      setResults(assessmentData);
+      setAssessmentState('results-ready');
+    }
+  };
+
+  const renderContent = () => {
+    switch (assessmentState) {
+      case 'not-started':
+        return <AssessmentWelcome onStart={handleStart} />;
+      case 'in-progress':
+        return (
+          <AssessmentQuestion
+            questionText={ASSESSMENT_QUESTIONS[currentQuestionIndex].text}
+            currentQuestionIndex={currentQuestionIndex}
+            totalQuestions={ASSESSMENT_QUESTIONS.length}
+            answer={answers[ASSESSMENT_QUESTIONS[currentQuestionIndex].id] || ''}
+            onAnswerChange={handleAnswerChange}
+            onNext={handleNext}
+            onPrevious={handlePrevious}
+            onSubmit={handleSubmit}
+            isSubmitting={false}
+          />
+        );
+      case 'submitting':
+        return (
+          <Card className="w-full max-w-md mx-auto">
+            <CardContent className="p-8 flex flex-col items-center justify-center gap-4">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                <p className="text-lg font-semibold text-muted-foreground">Analyzing your responses...</p>
+                <p className="text-sm text-center text-muted-foreground">Our AI is working its magic. This may take a moment.</p>
+            </CardContent>
+          </Card>
+        );
+      case 'results-ready':
+        return results ? (
+          <AssessmentResults results={results} onRestart={handleStart} />
+        ) : null;
+      default:
+        return null;
+    }
+  };
+
+  return <AssessmentShell>{renderContent()}</AssessmentShell>;
 }
