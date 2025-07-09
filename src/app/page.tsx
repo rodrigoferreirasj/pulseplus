@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AssessmentQuestion } from '@/components/assessment-question';
 import { AssessmentResults } from '@/components/assessment-results';
 import { AssessmentShell } from '@/components/assessment-shell';
@@ -28,18 +28,31 @@ export default function Home() {
     setResults(null);
   };
 
+  const handleNext = () => {
+    if (currentQuestionIndex < ASSESSMENT_QUESTIONS.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    }
+  };
+
   const handleAnswerChange = (answer: string) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [ASSESSMENT_QUESTIONS[currentQuestionIndex].id]: answer,
+    }));
+
+    // Auto-advance after a short delay for feedback
+    setTimeout(() => {
+      handleNext();
+    }, 300);
+  };
+  
+  const handleSJTAnswerChange = (answer: string) => {
     setAnswers((prev) => ({
       ...prev,
       [ASSESSMENT_QUESTIONS[currentQuestionIndex].id]: answer,
     }));
   };
 
-  const handleNext = () => {
-    if (currentQuestionIndex < ASSESSMENT_QUESTIONS.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-    }
-  };
 
   const handlePrevious = () => {
     if (currentQuestionIndex > 0) {
@@ -87,6 +100,7 @@ export default function Home() {
             totalQuestions={ASSESSMENT_QUESTIONS.length}
             answer={answers[currentQuestion.id] || ''}
             onAnswerChange={handleAnswerChange}
+            onSJTAnswerChange={handleSJTAnswerChange}
             onNext={handleNext}
             onPrevious={handlePrevious}
             onSubmit={handleSubmit}

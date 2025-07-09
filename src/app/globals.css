@@ -4,9 +4,9 @@
 
 @layer base {
   :root {
-    --background: 188 83% 93%;
+    --background: 206 70% 96%; /* Lighter blue for neumorphism */
     --foreground: 210 10% 23%;
-    --card: 0 0% 100%;
+    --card: 206 70% 96%;
     --card-foreground: 210 10% 23%;
     --popover: 0 0% 100%;
     --popover-foreground: 210 10% 23%;
@@ -66,4 +66,10 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+@layer components {
+    .neumorphism-flat-hover {
+        @apply shadow-[2px_2px_4px_#d1d9e6,-2px_-2px_4px_#ffffff] hover:shadow-[inset_2px_2px_4px_#d1d9e6,inset_-2px_-2px_4px_#ffffff];
+    }
 }
