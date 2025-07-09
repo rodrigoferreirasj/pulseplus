@@ -61,7 +61,7 @@ export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
                     <FormItem>
                       <FormLabel>Nome</FormLabel>
                       <FormControl>
-                        <Input placeholder="Seu nome" {...field} />
+                        <Input placeholder="Seu nome" {...field} className="text-primary" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -74,7 +74,7 @@ export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
                     <FormItem>
                       <FormLabel>Sobrenome</FormLabel>
                       <FormControl>
-                        <Input placeholder="Seu sobrenome" {...field} />
+                        <Input placeholder="Seu sobrenome" {...field} className="text-primary" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -89,7 +89,7 @@ export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
                     <FormItem>
                       <FormLabel>Empresa</FormLabel>
                       <FormControl>
-                        <Input placeholder="Nome da sua empresa" {...field} />
+                        <Input placeholder="Nome da sua empresa" {...field} className="text-primary" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -102,7 +102,7 @@ export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
                     <FormItem>
                       <FormLabel>Cargo</FormLabel>
                       <FormControl>
-                        <Input placeholder="Seu cargo" {...field} />
+                        <Input placeholder="Seu cargo" {...field} className="text-primary" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -117,7 +117,7 @@ export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
                         <FormItem>
                         <FormLabel>E-mail</FormLabel>
                         <FormControl>
-                            <Input placeholder="seu.email@exemplo.com" {...field} />
+                            <Input placeholder="seu.email@exemplo.com" {...field} className="text-primary" />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -130,7 +130,7 @@ export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
                         <FormItem>
                         <FormLabel>WhatsApp</FormLabel>
                         <FormControl>
-                            <Input placeholder="(XX) XXXXX-XXXX" {...field} />
+                            <Input placeholder="(XX) XXXXX-XXXX" {...field} className="text-primary" />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -150,4 +150,3 @@ export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
     </div>
   );
 }
-
