@@ -20,7 +20,8 @@ const AnalyzeCommunicationStyleOutputSchema = z.object({
   communicationStyle: z
     .string()
     .describe(
-      'The categorized communication style (e.g., assertive, passive, aggressive).'n    ),
+      'The categorized communication style (e.g., assertive, passive, aggressive).'
+    ),
   reasoning: z.string().describe('The reasoning behind the categorization.'),
 });
 export type AnalyzeCommunicationStyleOutput = z.infer<typeof AnalyzeCommunicationStyleOutputSchema>;
