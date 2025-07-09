@@ -1,4 +1,6 @@
 
+export type SocialStyle = 'Driver' | 'Analytical' | 'Expressive' | 'Amiable';
+
 export interface Question {
   id: string;
   text: string;
@@ -22,15 +24,10 @@ export interface UserInfo {
 
 // ================== Social Style Types ==================
 
-export type StyleScores = {
-  Driver: number;
-  Analytical: number;
-  Expressive: number;
-  Amiable: number;
-};
+export type StyleScores = Record<SocialStyle, number>;
 
 export interface SocialStyleResultData {
-  dominantStyle: keyof StyleScores | 'Indeterminado';
+  dominantStyle: SocialStyle | 'Indeterminado';
   assertivenessScore: number;
   responsivenessScore: number;
   styleScores: StyleScores;

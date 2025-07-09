@@ -2,18 +2,11 @@
 'use server';
 
 import { ALL_QUESTIONS } from '@/lib/constants';
-import type { SocialStyleResultData, CQResultData, CombinedResults, StyleScores, CQDimension, CQScores, CQScore } from '@/lib/types';
+import type { SocialStyleResultData, CQResultData, CombinedResults, StyleScores, CQDimension, CQScores, CQScore, SocialStyle } from '@/lib/types';
 
 // =================================================================
 // Social Style Calculation Logic
 // =================================================================
-const STYLE_POINTS: Record<string, 'Driver' | 'Analytical' | 'Expressive' | 'Amiable'> = {
-  A: 'Driver',
-  B: 'Analytical',
-  C: 'Expressive',
-  D: 'Amiable',
-};
-
 const SCORE_THRESHOLD = 3.0;
 
 function determineDominantStyle(
@@ -97,8 +90,9 @@ export async function getAssessmentResults(
         } else if (question.category === 'Responsividade') {
           ssScores.responsiveness.push(parseInt(answer, 10));
         } else if (question.category.startsWith('Situações Comportamentais')) {
-          const style = STYLE_POINTS[answer];
-          if (style) {
+          // The answer is now the style itself, e.g., 'Driver', 'Analytical'
+          const style = answer as SocialStyle;
+          if (ssScores.styles[style] !== undefined) {
             ssScores.styles[style]++;
           }
         }

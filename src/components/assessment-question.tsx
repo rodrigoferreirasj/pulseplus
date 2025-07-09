@@ -1,3 +1,4 @@
+import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -17,6 +18,16 @@ interface AssessmentQuestionProps {
   isFirstQuestion: boolean;
 }
 
+const shuffleOptions = (options: { id: string; text: string }[]) => {
+  // Create a copy to avoid mutating the original array
+  const array = [...options];
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+};
+
 export function AssessmentQuestion({
   question,
   currentQuestionIndex,
@@ -30,6 +41,14 @@ export function AssessmentQuestion({
 }: AssessmentQuestionProps) {
   const progress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
+
+  // Shuffle options only once per question render
+  const shuffledOptions = useMemo(() => {
+    if (question.type === 'sjt' && question.options) {
+      return shuffleOptions(question.options);
+    }
+    return [];
+  }, [question]);
 
   const renderAnswerOptions = () => {
     if (question.type === 'scale') {
@@ -55,13 +74,13 @@ export function AssessmentQuestion({
 
     if (question.type === 'sjt' && question.options) {
       return (
-         <div className="grid grid-cols-2 gap-4 pt-4">
-          {question.options.map((option) => (
+         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+          {shuffledOptions.map((option) => (
             <button
               key={option.id}
               onClick={() => onAnswerChange(option.id)}
               className={cn(
-                "p-4 rounded-lg text-left transition-all duration-200 ease-in-out border-2",
+                "p-4 rounded-lg text-left transition-all duration-200 ease-in-out border-2 h-full",
                  answer === option.id
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-card text-card-foreground border-border hover:bg-muted hover:border-primary"

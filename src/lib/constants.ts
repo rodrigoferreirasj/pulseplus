@@ -174,10 +174,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'Define metas e prazos de imediato.' },
-      { id: 'B', text: 'Pede dados antes de planejar.' },
-      { id: 'C', text: 'Motiva com energia criativa.' },
-      { id: 'D', text: 'Garante suporte ao time e união.' },
+      { id: 'Driver', text: 'Define metas e prazos de imediato.' },
+      { id: 'Analytical', text: 'Pede dados antes de planejar.' },
+      { id: 'Expressive', text: 'Motiva com energia criativa.' },
+      { id: 'Amiable', text: 'Garante suporte ao time e união.' },
     ],
   },
   {
@@ -187,10 +187,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'Resolve rapidamente os pontos questionados.' },
-      { id: 'B', text: 'Solicita exemplos e dados para entender melhor.' },
-      { id: 'C', text: 'Agradece e transforma em aprendizado com entusiasmo.' },
-      { id: 'D', text: 'Sente-se valorizado por ser considerado e pergunta como melhorar.' },
+      { id: 'Driver', text: 'Resolve rapidamente os pontos questionados.' },
+      { id: 'Analytical', text: 'Solicita exemplos e dados para entender melhor.' },
+      { id: 'Expressive', text: 'Agradece e transforma em aprendizado com entusiasmo.' },
+      { id: 'Amiable', text: 'Sente-se valorizado por ser considerado e pergunta como melhorar.' },
     ],
   },
   {
@@ -200,10 +200,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'Foca em objetivos e apresenta-se firmemente.' },
-      { id: 'B', text: 'Escuta atentamente e questiona com profundidade.' },
-      { id: 'C', text: 'Compartilha histórias e interage com energia.' },
-      { id: 'D', text: 'Busca conexão pessoal, perguntando sobre o outro.' },
+      { id: 'Driver', text: 'Foca em objetivos e apresenta-se firmemente.' },
+      { id: 'Analytical', text: 'Escuta atentamente e questiona com profundidade.' },
+      { id: 'Expressive', text: 'Compartilha histórias e interage com energia.' },
+      { id: 'Amiable', text: 'Busca conexão pessoal, perguntando sobre o outro.' },
     ],
   },
   {
@@ -213,10 +213,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'reorganiza e assume controle da conversa.' },
-      { id: 'B', text: 'coleta informações para esclarecer o problema.' },
-      { id: 'C', text: 'eleva ânimo e clareia com entusiasmo.' },
-      { id: 'D', text: 'pergunta sinceramente se alguém precisa de apoio.' },
+      { id: 'Driver', text: 'reorganiza e assume controle da conversa.' },
+      { id: 'Analytical', text: 'coleta informações para esclarecer o problema.' },
+      { id: 'Expressive', text: 'eleva ânimo e clareia com entusiasmo.' },
+      { id: 'Amiable', text: 'pergunta sinceramente se alguém precisa de apoio.' },
     ],
   },
   {
@@ -226,10 +226,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'Reorienta a conversa para o foco.' },
-      { id: 'B', text: 'Pergunta o que motivou essa emoção.' },
-      { id: 'C', text: 'Demonstra empatia e concede espaço.' },
-      { id: 'D', text: 'Escuta com calma e oferece acolhimento.' },
+      { id: 'Driver', text: 'Reorienta a conversa para o foco.' },
+      { id: 'Analytical', text: 'Pergunta o que motivou essa emoção.' },
+      { id: 'Expressive', text: 'Demonstra empatia e concede espaço.' },
+      { id: 'Amiable', text: 'Escuta com calma e oferece acolhimento.' },
     ],
   },
   {
@@ -239,10 +239,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'Foco em metas e entregas rápidas.' },
-      { id: 'B', text: 'Detalhamento preciso de cada etapa.' },
-      { id: 'C', text: 'Brainstorm criativo e visual inspirador.' },
-      { id: 'D', text: 'Consentimento do grupo e apoio mútuo.' },
+      { id: 'Driver', text: 'Foco em metas e entregas rápidas.' },
+      { id: 'Analytical', text: 'Detalhamento preciso de cada etapa.' },
+      { id: 'Expressive', text: 'Brainstorm criativo e visual inspirador.' },
+      { id: 'Amiable', text: 'Consentimento do grupo e apoio mútuo.' },
     ],
   },
   {
@@ -252,10 +252,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'Agir direto para resolver o problema.' },
-      { id: 'B', text: 'Mapear causas antes de intervir.' },
-      { id: 'C', text: 'Tentar suavizar o clima com bom humor.' },
-      { id: 'D', text: 'Ouvir atentamente todas as partes.' },
+      { id: 'Driver', text: 'Agir direto para resolver o problema.' },
+      { id: 'Analytical', text: 'Mapear causas antes de intervir.' },
+      { id: 'Expressive', text: 'Tentar suavizar o clima com bom humor.' },
+      { id: 'Amiable', text: 'Ouvir atentamente todas as partes.' },
     ],
   },
   {
@@ -265,10 +265,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'Vai direto ao ponto.' },
-      { id: 'B', text: 'Utiliza dados e lógica.' },
-      { id: 'C', text: 'Usa histórias e analogias.' },
-      { id: 'D', text: 'Pergunta se o outro está confortável com o ritmo.' },
+      { id: 'Driver', text: 'Vai direto ao ponto.' },
+      { id: 'Analytical', text: 'Utiliza dados e lógica.' },
+      { id: 'Expressive', text: 'Usa histórias e analogias.' },
+      { id: 'Amiable', text: 'Pergunta se o outro está confortável com o ritmo.' },
     ],
   },
   {
@@ -278,10 +278,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'Assume o comando.' },
-      { id: 'B', text: 'Volta ao planejamento e análise.' },
-      { id: 'C', text: 'Motiva a equipe com energia elevada.' },
-      { id: 'D', text: 'Checa se todos estão emocionalmente bem.' },
+      { id: 'Driver', text: 'Assume o comando.' },
+      { id: 'Analytical', text: 'Volta ao planejamento e análise.' },
+      { id: 'Expressive', text: 'Motiva a equipe com energia elevada.' },
+      { id: 'Amiable', text: 'Checa se todos estão emocionalmente bem.' },
     ],
   },
   {
@@ -291,10 +291,10 @@ export const ALL_QUESTIONS: Question[] = [
     type: 'sjt',
     assessment: 'SocialStyle',
     options: [
-      { id: 'A', text: 'Impulsionar com ação rápida.' },
-      { id: 'B', text: 'Construir plano detalhado antes de avançar.' },
-      { id: 'C', text: 'Inspirar os outros com visão empolgante.' },
-      { id: 'D', text: 'Validar junto ao grupo o momento de iniciar.' },
+      { id: 'Driver', text: 'Impulsionar com ação rápida.' },
+      { id: 'Analytical', text: 'Construir plano detalhado antes de avançar.' },
+      { id: 'Expressive', text: 'Inspirar os outros com visão empolgante.' },
+      { id: 'Amiable', text: 'Validar junto ao grupo o momento de iniciar.' },
     ],
   },
   // =================================================================
