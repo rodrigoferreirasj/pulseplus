@@ -41,7 +41,7 @@ export default function Home() {
   const [api, setApi] = useState<EmblaCarouselType | undefined>();
 
   useEffect(() => {
-    // Shuffle questions only once when the component mounts
+    // Shuffle questions only once on the client-side to avoid hydration errors
     setShuffledQuestions(shuffleArray([...ALL_QUESTIONS]));
   }, []);
 
@@ -127,54 +127,65 @@ export default function Home() {
   };
 
   const renderContent = () => {
-    if (assessmentState !== 'not-started' && shuffledQuestions.length === 0) {
-        return null; // Don't render anything until questions are shuffled
+    // Only render the welcome screen or the loader/results. The quiz itself should wait for questions to be shuffled client-side.
+    if (assessmentState === 'not-started') {
+      return <AssessmentWelcome onStart={handleStart} totalQuestions={ALL_QUESTIONS.length} />;
     }
 
-    switch (assessmentState) {
-      case 'not-started':
-        return <AssessmentWelcome onStart={handleStart} totalQuestions={ALL_QUESTIONS.length} />;
-      
-      case 'in-progress':
-        return (
-          <Carousel setApi={setApi} opts={{ watchDrag: true, draggable: true }}>
-            <CarouselContent>
-              {shuffledQuestions.map((question, index) => (
-                <CarouselItem key={question.id}>
-                   <AssessmentQuestion
-                    question={question}
-                    currentQuestionIndex={index}
-                    totalQuestions={shuffledQuestions.length}
-                    answer={answers[question.id] || ''}
-                    onAnswerChange={(answer) => handleAnswerChange(question.id, answer)}
-                    onPrevious={handlePrevious}
-                    onSubmit={handleSubmit}
-                    isSubmitting={false}
-                    isFirstQuestion={index === 0}
-                  />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </Carousel>
-        );
+    if (assessmentState === 'submitting') {
+      return (
+        <Card className="w-full max-w-md mx-auto bg-card text-card-foreground">
+          <CardContent className="p-8 flex flex-col items-center justify-center gap-4">
+              <Loader2 className="h-12 w-12 animate-spin text-primary" />
+              <p className="text-lg font-semibold">Analisando seus resultados...</p>
+              <p className="text-sm text-center">Isso levará apenas um momento.</p>
+          </CardContent>
+        </Card>
+      );
+    }
+    
+    if (assessmentState === 'results-ready') {
+      return results ? (
+        <AssessmentResults results={results} onRestart={handleStart} />
+      ) : null;
+    }
 
-      case 'submitting':
+    // For 'in-progress', show a loader until questions are shuffled client-side.
+    if (assessmentState === 'in-progress') {
+      if (shuffledQuestions.length === 0) {
         return (
-          <Card className="w-full max-w-md mx-auto bg-card text-card-foreground">
+           <Card className="w-full max-w-md mx-auto bg-card text-card-foreground">
             <CardContent className="p-8 flex flex-col items-center justify-center gap-4">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="text-lg font-semibold">Analisando seus resultados...</p>
-                <p className="text-sm text-center">Isso levará apenas um momento.</p>
+                <p className="text-lg font-semibold">Preparando o questionário...</p>
             </CardContent>
           </Card>
         );
-      case 'results-ready':
-        return results ? (
-          <AssessmentResults results={results} onRestart={handleStart} />
-        ) : null;
-      default:
-        return null;
+      }
+      return (
+        <Carousel setApi={setApi} opts={{ watchDrag: true, draggable: true }}>
+          <CarouselContent>
+            {shuffledQuestions.map((question, index) => (
+              <CarouselItem key={question.id}>
+                 <AssessmentQuestion
+                  question={question}
+                  currentQuestionIndex={index}
+                  totalQuestions={shuffledQuestions.length}
+                  answer={answers[question.id] || ''}
+                  onAnswerChange={(answer) => handleAnswerChange(question.id, answer)}
+                  onPrevious={handlePrevious}
+                  onSubmit={handleSubmit}
+                  isSubmitting={false}
+                  isFirstQuestion={index === 0}
+                />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </Carousel>
+      );
     }
+
+    return null;
   };
 
   return <AssessmentShell>{renderContent()}</AssessmentShell>;
