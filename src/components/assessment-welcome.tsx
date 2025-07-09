@@ -11,14 +11,14 @@ export function AssessmentWelcome({ onStart }: AssessmentWelcomeProps) {
     <div className="flex animate-in fade-in duration-500">
       <Card className="w-full max-w-2xl mx-auto">
         <CardHeader className="text-center">
-          <CardTitle className="font-headline text-3xl md:text-4xl">Teste de Quociente de Comunicação (CQ)</CardTitle>
+          <CardTitle className="font-headline text-3xl md:text-4xl">Social Style – Teste de Perfil</CardTitle>
           <CardDescription className="text-base pt-2">
-            Descubra seus pontos fortes e áreas para desenvolvimento na sua comunicação.
+            Descubra seu estilo de comunicação predominante para melhorar suas interações.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center">
           <p className="mb-6 text-muted-foreground">
-            Para cada afirmativa, marque a resposta que melhor descreve seu comportamento. Seja honesto(a) para obter o resultado mais preciso.
+            Para cada item, selecione a alternativa que melhor descreve seu comportamento habitual. Seja honesto(a) para obter o resultado mais preciso.
           </p>
           <Button size="lg" onClick={onStart}>
             Começar Teste

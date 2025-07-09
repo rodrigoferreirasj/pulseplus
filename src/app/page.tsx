@@ -8,7 +8,7 @@ import { AssessmentWelcome } from '@/components/assessment-welcome';
 import { getAssessmentResults } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ASSESSMENT_QUESTIONS } from '@/lib/constants';
-import type { AggregatedResults } from '@/lib/types';
+import type { SocialStyleResults } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -18,7 +18,7 @@ export default function Home() {
   const [assessmentState, setAssessmentState] = useState<AssessmentState>('not-started');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [results, setResults] = useState<AggregatedResults | null>(null);
+  const [results, setResults] = useState<SocialStyleResults | null>(null);
   const { toast } = useToast();
 
   const handleStart = () => {
@@ -98,7 +98,7 @@ export default function Home() {
           <Card className="w-full max-w-md mx-auto">
             <CardContent className="p-8 flex flex-col items-center justify-center gap-4">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="text-lg font-semibold text-muted-foreground">Calculando seus resultados...</p>
+                <p className="text-lg font-semibold text-muted-foreground">Analisando seu estilo...</p>
                 <p className="text-sm text-center text-muted-foreground">Isso levará apenas um momento.</p>
             </CardContent>
           </Card>

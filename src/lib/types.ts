@@ -1,18 +1,22 @@
 export interface Question {
   id: string;
   text: string;
-  category: string;
+  category: 'Assertividade' | 'Responsividade' | 'Situações Comportamentais';
   type: 'scale' | 'sjt';
   options?: { id: string; text: string }[];
 }
 
-export interface DimensionScore {
-  dimension: string;
-  score: number;
-  interpretation: 'Excelente' | 'Bom' | 'Razoável' | 'Atenção recomendada';
-}
+export type StyleScores = {
+  Driver: number;
+  Analytical: number;
+  Expressive: number;
+  Amiable: number;
+};
 
-export interface AggregatedResults {
-  dimensionScores: DimensionScore[];
-  totalScore: number;
+export interface SocialStyleResults {
+  dominantStyle: keyof StyleScores | 'Indeterminado';
+  assertivenessScore: number;
+  responsivenessScore: number;
+  styleScores: StyleScores;
+  situationalStyle: keyof StyleScores;
 }
