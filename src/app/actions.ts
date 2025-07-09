@@ -136,16 +136,23 @@ export async function getAssessmentResults(
     (Object.keys(cqScores) as CQDimension[]).forEach(dim => {
         const scoreArr = cqScores[dim];
         const total = scoreArr.reduce((a, b) => a + b, 0);
+        
         let finalScore = 0;
+        let originalScore = 0; // Keep track of the original sum for total score calculation
 
         if(dim === 'Situações Comportamentais (CQ)') {
-            finalScore = total; // This is a sum, not an average
-            finalCQScores[dim] = { score: finalScore, rating: getCQSituationalRating(finalScore) };
+            originalScore = total;
+            const minPossible = 5 * 1; // 5 questions, min score 1
+            const maxPossible = 5 * 5; // 5 questions, max score 5
+            // Normalize the score to a 1-5 scale
+            finalScore = 1 + ((total - minPossible) * (5 - 1)) / (maxPossible - minPossible);
+            finalCQScores[dim] = { score: parseFloat(finalScore.toFixed(1)), rating: getCQSituationalRating(total) };
         } else {
+            originalScore = total;
             finalScore = total / scoreArr.length;
             finalCQScores[dim] = { score: parseFloat(finalScore.toFixed(1)), rating: getCQRating(finalScore) };
         }
-        cqTotalScore += total;
+        cqTotalScore += originalScore;
     });
 
     const cq: CQResultData = {

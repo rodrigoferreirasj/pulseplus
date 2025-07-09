@@ -99,7 +99,7 @@ export function AssessmentQuestion({
             variant="outline"
             onClick={onPrevious}
             disabled={currentQuestionIndex === 0}
-            className="text-card-foreground border-card-foreground/50 hover:bg-muted hover:text-card-foreground"
+            className="text-primary border-primary/50 hover:bg-primary/10 hover:text-primary"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Anterior

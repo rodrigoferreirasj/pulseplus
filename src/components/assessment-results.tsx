@@ -1,8 +1,7 @@
 import type { CombinedResults, SocialStyleResultData, CQScores } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { RotateCcw, BrainCircuit, Users, Target, Smile, HelpCircle, CheckCircle2, BarChartHorizontal } from 'lucide-react';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
+import { RotateCcw, BrainCircuit, Users, Target, Smile, HelpCircle, CheckCircle2, BarChartHorizontal, Printer } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 
@@ -10,6 +9,10 @@ interface AssessmentResultsProps {
   results: CombinedResults;
   onRestart: () => void;
 }
+
+const handlePrint = () => {
+    window.print();
+};
 
 const styleDetails = {
     Driver: {
@@ -159,11 +162,11 @@ const CQResults = ({ results }: { results: CQScores }) => {
                         </div>
                         
                         <div className="space-y-2">
-                             <p className="text-right text-2xl font-bold text-primary">{name.includes('Situacionais') ? `${score}` : score.toFixed(1)}<span className="text-sm font-normal text-card-foreground/70">/{name.includes('Situacionais') ? 25 : 5}</span></p>
+                             <p className="text-right text-2xl font-bold text-primary">{score.toFixed(1)}<span className="text-sm font-normal text-card-foreground/70">/5</span></p>
                             <div className="w-full bg-border rounded-full h-2.5">
                                 <div 
                                     className={`h-2.5 rounded-full ${ratingColors[rating]}`}
-                                    style={{ width: `${(score / (name.includes('Situacionais') ? 25 : 5)) * 100}%` }}
+                                    style={{ width: `${(score / 5) * 100}%` }}
                                 ></div>
                             </div>
                         </div>
@@ -178,9 +181,19 @@ const CQResults = ({ results }: { results: CQScores }) => {
 export function AssessmentResults({ results, onRestart }: AssessmentResultsProps) {
     return (
         <div className="animate-in fade-in duration-500 w-full max-w-6xl mx-auto space-y-8">
-            <div className="text-center">
+            <div className="text-center space-y-4">
                 <h1 className="font-headline text-4xl md:text-5xl font-bold">Seus Resultados</h1>
-                <p className="text-muted-foreground mt-2 text-lg">Aqui está a análise completa do seu perfil de comunicação.</p>
+                <p className="text-muted-foreground text-lg">Aqui está a análise completa do seu perfil de comunicação.</p>
+                <div className="flex justify-center gap-4 print:hidden">
+                    <Button variant="outline" onClick={onRestart} className="text-foreground border-foreground/50 hover:bg-muted/50 hover:text-foreground">
+                        <RotateCcw className="mr-2 h-4 w-4" />
+                        Refazer Teste
+                    </Button>
+                    <Button onClick={handlePrint}>
+                        <Printer className="mr-2 h-4 w-4" />
+                        Imprimir Resultados
+                    </Button>
+                </div>
             </div>
             
             <section id="social-style">
@@ -192,8 +205,8 @@ export function AssessmentResults({ results, onRestart }: AssessmentResultsProps
             <section id="cq-results">
                  <CQResults results={results.cq.scores} />
             </section>
-            
-            <div className="text-center my-8">
+
+             <div className="text-center my-8 print:hidden">
                 <Button variant="outline" onClick={onRestart} className="text-foreground border-foreground/50 hover:bg-muted/50 hover:text-foreground">
                     <RotateCcw className="mr-2 h-4 w-4" />
                     Refazer Teste
