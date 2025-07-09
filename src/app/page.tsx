@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -6,15 +7,16 @@ import { AssessmentQuestion } from '@/components/assessment-question';
 import { AssessmentResults } from '@/components/assessment-results';
 import { AssessmentShell } from '@/components/assessment-shell';
 import { AssessmentWelcome } from '@/components/assessment-welcome';
+import { UserInfoForm } from '@/components/user-info-form';
 import { getAssessmentResults } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { ALL_QUESTIONS } from '@/lib/constants';
-import type { Question, CombinedResults } from '@/lib/types';
+import type { Question, CombinedResults, UserInfo } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel"
 
-type AssessmentState = 'not-started' | 'in-progress' | 'submitting' | 'results-ready';
+type AssessmentState = 'not-started' | 'collecting-info' | 'in-progress' | 'submitting' | 'results-ready';
 
 // Function to shuffle an array
 const shuffleArray = (array: Question[]): Question[] => {
@@ -36,6 +38,7 @@ export default function Home() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [results, setResults] = useState<CombinedResults | null>(null);
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [shuffledQuestions, setShuffledQuestions] = useState<Question[]>([]);
   const { toast } = useToast();
   const [api, setApi] = useState<EmblaCarouselType | undefined>();
@@ -61,9 +64,13 @@ export default function Home() {
 
 
   const handleStart = () => {
+    setAssessmentState('collecting-info');
+  };
+
+  const handleUserInfoSubmit = (data: UserInfo) => {
+    setUserInfo(data);
     setAssessmentState('in-progress');
     setAnswers({});
-    setResults(null);
     // Re-shuffle questions every time the test starts for variety
     const newShuffledQuestions = shuffleArray([...ALL_QUESTIONS]);
     setShuffledQuestions(newShuffledQuestions);
@@ -73,6 +80,14 @@ export default function Home() {
         api?.scrollTo(0, true);
     }, 0);
   };
+  
+  const handleRestart = () => {
+    setAssessmentState('not-started');
+    setAnswers({});
+    setResults(null);
+    setUserInfo(null);
+  }
+
 
   const handleNext = useCallback(() => {
     if (api) {
@@ -127,65 +142,65 @@ export default function Home() {
   };
 
   const renderContent = () => {
-    // Only render the welcome screen or the loader/results. The quiz itself should wait for questions to be shuffled client-side.
-    if (assessmentState === 'not-started') {
-      return <AssessmentWelcome onStart={handleStart} totalQuestions={ALL_QUESTIONS.length} />;
-    }
+    switch (assessmentState) {
+        case 'not-started':
+            return <AssessmentWelcome onStart={handleStart} totalQuestions={ALL_QUESTIONS.length} />;
+        
+        case 'collecting-info':
+            return <UserInfoForm onSubmit={handleUserInfoSubmit} />;
 
-    if (assessmentState === 'submitting') {
-      return (
-        <Card className="w-full max-w-md mx-auto bg-card text-card-foreground">
-          <CardContent className="p-8 flex flex-col items-center justify-center gap-4">
-              <Loader2 className="h-12 w-12 animate-spin text-primary" />
-              <p className="text-lg font-semibold">Analisando seus resultados...</p>
-              <p className="text-sm text-center">Isso levará apenas um momento.</p>
-          </CardContent>
-        </Card>
-      );
-    }
-    
-    if (assessmentState === 'results-ready') {
-      return results ? (
-        <AssessmentResults results={results} onRestart={handleStart} />
-      ) : null;
-    }
+        case 'submitting':
+            return (
+                <Card className="w-full max-w-md mx-auto bg-card text-card-foreground">
+                    <CardContent className="p-8 flex flex-col items-center justify-center gap-4">
+                        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                        <p className="text-lg font-semibold">Analisando seus resultados...</p>
+                        <p className="text-sm text-center">Isso levará apenas um momento.</p>
+                    </CardContent>
+                </Card>
+            );
 
-    // For 'in-progress', show a loader until questions are shuffled client-side.
-    if (assessmentState === 'in-progress') {
-      if (shuffledQuestions.length === 0) {
-        return (
-           <Card className="w-full max-w-md mx-auto bg-card text-card-foreground">
-            <CardContent className="p-8 flex flex-col items-center justify-center gap-4">
-                <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="text-lg font-semibold">Preparando o questionário...</p>
-            </CardContent>
-          </Card>
-        );
-      }
-      return (
-        <Carousel setApi={setApi} opts={{ watchDrag: true, draggable: true }}>
-          <CarouselContent>
-            {shuffledQuestions.map((question, index) => (
-              <CarouselItem key={question.id}>
-                 <AssessmentQuestion
-                  question={question}
-                  currentQuestionIndex={index}
-                  totalQuestions={shuffledQuestions.length}
-                  answer={answers[question.id] || ''}
-                  onAnswerChange={(answer) => handleAnswerChange(question.id, answer)}
-                  onPrevious={handlePrevious}
-                  onSubmit={handleSubmit}
-                  isSubmitting={false}
-                  isFirstQuestion={index === 0}
-                />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-        </Carousel>
-      );
-    }
+        case 'results-ready':
+             return results && userInfo ? (
+                <AssessmentResults results={results} userInfo={userInfo} onRestart={handleRestart} />
+            ) : null;
+        
+        case 'in-progress':
+            if (shuffledQuestions.length === 0) {
+                return (
+                    <Card className="w-full max-w-md mx-auto bg-card text-card-foreground">
+                        <CardContent className="p-8 flex flex-col items-center justify-center gap-4">
+                            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                            <p className="text-lg font-semibold">Preparando o questionário...</p>
+                        </CardContent>
+                    </Card>
+                );
+            }
+            return (
+                <Carousel setApi={setApi} opts={{ watchDrag: true, draggable: true }}>
+                <CarouselContent>
+                    {shuffledQuestions.map((question, index) => (
+                    <CarouselItem key={question.id}>
+                        <AssessmentQuestion
+                        question={question}
+                        currentQuestionIndex={index}
+                        totalQuestions={shuffledQuestions.length}
+                        answer={answers[question.id] || ''}
+                        onAnswerChange={(answer) => handleAnswerChange(question.id, answer)}
+                        onPrevious={handlePrevious}
+                        onSubmit={handleSubmit}
+                        isSubmitting={false}
+                        isFirstQuestion={index === 0}
+                        />
+                    </CarouselItem>
+                    ))}
+                </CarouselContent>
+                </Carousel>
+            );
 
-    return null;
+        default:
+            return null;
+    }
   };
 
   return <AssessmentShell>{renderContent()}</AssessmentShell>;

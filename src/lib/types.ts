@@ -1,3 +1,4 @@
+
 export interface Question {
   id: string;
   text: string;
@@ -6,6 +7,17 @@ export interface Question {
   assessment: 'SocialStyle' | 'CQ';
   options?: { id: string; text: string }[];
   example?: string;
+}
+
+// ================== User Info Type ==================
+
+export interface UserInfo {
+  firstName: string;
+  lastName: string;
+  company: string;
+  role: string;
+  email: string;
+  whatsapp: string;
 }
 
 // ================== Social Style Types ==================

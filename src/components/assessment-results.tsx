@@ -1,12 +1,14 @@
-import type { CombinedResults, SocialStyleResultData, CQScores } from '@/lib/types';
+
+import type { CombinedResults, SocialStyleResultData, CQScores, UserInfo } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { RotateCcw, BrainCircuit, Users, Target, Smile, HelpCircle, CheckCircle2, BarChartHorizontal, Printer } from 'lucide-react';
+import { RotateCcw, BrainCircuit, Users, Target, Smile, HelpCircle, CheckCircle2, BarChartHorizontal, Printer, Building, Briefcase } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 
 interface AssessmentResultsProps {
   results: CombinedResults;
+  userInfo: UserInfo;
   onRestart: () => void;
 }
 
@@ -15,7 +17,7 @@ const handlePrint = () => {
 };
 
 const styleDetails = {
-    Driver: {
+    Dominante: {
         Icon: Target,
         color: 'text-red-400',
         bgColor: 'bg-red-500/10',
@@ -23,7 +25,7 @@ const styleDetails = {
         strengths: ['Decidido', 'Eficiente', 'Focado em metas'],
         weaknesses: ['Impaciente', 'Pode ignorar sentimentos', 'Dominador']
     },
-    Expressive: {
+    Expressivo: {
         Icon: Smile,
         color: 'text-yellow-400',
         bgColor: 'bg-yellow-500/10',
@@ -31,7 +33,7 @@ const styleDetails = {
         strengths: ['Criativo', 'Motivador', 'Sociável'],
         weaknesses: ['Impulsivo', 'Desorganizado', 'Pouca atenção a detalhes']
     },
-    Amiable: {
+    Afável: {
         Icon: Users,
         color: 'text-green-400',
         bgColor: 'bg-green-500/10',
@@ -39,7 +41,7 @@ const styleDetails = {
         strengths: ['Colaborativo', 'Bom ouvinte', 'Leal'],
         weaknesses: ['Evita conflitos', 'Indeciso', 'Pode ser passivo']
     },
-    Analytical: {
+    Analítico: {
         Icon: BrainCircuit,
         color: 'text-blue-400',
         bgColor: 'bg-blue-500/10',
@@ -73,9 +75,20 @@ const cqDimensionDetails: Record<string, string> = {
     'Situações Comportamentais (CQ)': 'Sua performance em cenários práticos de comunicação interpessoal.',
 }
 
+const getPortugueseStyle = (style: 'Driver' | 'Expressive' | 'Amiable' | 'Analytical' | 'Indeterminado'): keyof typeof styleDetails => {
+    switch(style) {
+        case 'Driver': return 'Dominante';
+        case 'Expressive': return 'Expressivo';
+        case 'Amiable': return 'Afável';
+        case 'Analytical': return 'Analítico';
+        default: return 'Indeterminado';
+    }
+}
+
 
 const SocialStyleResults = ({ results }: { results: SocialStyleResultData }) => {
-    const details = styleDetails[results.dominantStyle];
+    const dominantStylePT = getPortugueseStyle(results.dominantStyle);
+    const details = styleDetails[dominantStylePT];
     const chartData = [
         { name: "Assertividade", value: results.assertivenessScore },
         { name: "Responsividade", value: results.responsivenessScore },
@@ -87,7 +100,7 @@ const SocialStyleResults = ({ results }: { results: SocialStyleResultData }) => 
                 <CardTitle className="font-headline text-3xl md:text-4xl">Seu Social Style</CardTitle>
                 <div className={`mt-4 flex items-center justify-center gap-3 font-headline text-4xl md:text-5xl font-bold ${details.color}`}>
                     <details.Icon className="h-10 w-10" />
-                    <h2>{results.dominantStyle}</h2>
+                    <h2>{dominantStylePT}</h2>
                 </div>
             </CardHeader>
             <CardContent className="text-center text-card-foreground/80 px-8 pb-8">
@@ -178,11 +191,22 @@ const CQResults = ({ results }: { results: CQScores }) => {
 };
 
 
-export function AssessmentResults({ results, onRestart }: AssessmentResultsProps) {
+export function AssessmentResults({ results, userInfo, onRestart }: AssessmentResultsProps) {
     return (
         <div className="animate-in fade-in duration-500 w-full max-w-6xl mx-auto space-y-8">
             <div className="text-center space-y-4">
                 <h1 className="font-headline text-4xl md:text-5xl font-bold">Seus Resultados</h1>
+                
+                <Card className='max-w-2xl mx-auto bg-card text-card-foreground border-border'>
+                    <CardContent className='p-6 text-left'>
+                        <h2 className='font-headline text-2xl text-primary'>{`${userInfo.firstName} ${userInfo.lastName}`}</h2>
+                        <div className='flex items-center gap-4 mt-2 text-card-foreground/80'>
+                           <p className='flex items-center gap-2'><Building className="h-4 w-4"/> {userInfo.company}</p>
+                           <p className='flex items-center gap-2'><Briefcase className="h-4 w-4"/> {userInfo.role}</p>
+                        </div>
+                    </CardContent>
+                </Card>
+
                 <p className="text-muted-foreground text-lg">Aqui está a análise completa do seu perfil de comunicação.</p>
                 <div className="flex justify-center gap-4 print:hidden">
                     <Button variant="outline" onClick={onRestart} className="text-foreground border-foreground/50 hover:bg-muted/50 hover:text-foreground">
@@ -215,3 +239,4 @@ export function AssessmentResults({ results, onRestart }: AssessmentResultsProps
         </div>
     );
 }
+
