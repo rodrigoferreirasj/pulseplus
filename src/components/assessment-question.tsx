@@ -14,6 +14,7 @@ interface AssessmentQuestionProps {
   onPrevious: () => void;
   onSubmit: () => void;
   isSubmitting: boolean;
+  isFirstQuestion: boolean;
 }
 
 export function AssessmentQuestion({
@@ -25,6 +26,7 @@ export function AssessmentQuestion({
   onPrevious,
   onSubmit,
   isSubmitting,
+  isFirstQuestion,
 }: AssessmentQuestionProps) {
   const progress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
@@ -86,7 +88,7 @@ export function AssessmentQuestion({
           </div>
           <CardTitle className="font-headline text-2xl md:text-3xl leading-tight text-center min-h-[100px] flex items-center justify-center">{question.text}</CardTitle>
           {question.example && (
-             <CardDescription className="text-center text-sm pt-2 italic text-primary/80">
+             <CardDescription className="text-center text-sm pt-2 italic text-yellow-400/90">
                 "{question.example}"
             </CardDescription>
           )}
@@ -98,7 +100,7 @@ export function AssessmentQuestion({
           <Button
             variant="outline"
             onClick={onPrevious}
-            disabled={currentQuestionIndex === 0}
+            disabled={isFirstQuestion}
             className="text-primary border-primary/50 hover:bg-primary/10 hover:text-primary"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />

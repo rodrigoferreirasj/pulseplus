@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import type { EmblaCarouselType } from 'embla-carousel-react';
 import { AssessmentQuestion } from '@/components/assessment-question';
 import { AssessmentResults } from '@/components/assessment-results';
 import { AssessmentShell } from '@/components/assessment-shell';
@@ -11,6 +12,7 @@ import { ALL_QUESTIONS } from '@/lib/constants';
 import type { Question, CombinedResults } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel"
 
 type AssessmentState = 'not-started' | 'in-progress' | 'submitting' | 'results-ready';
 
@@ -36,49 +38,67 @@ export default function Home() {
   const [results, setResults] = useState<CombinedResults | null>(null);
   const [shuffledQuestions, setShuffledQuestions] = useState<Question[]>([]);
   const { toast } = useToast();
+  const [api, setApi] = useState<EmblaCarouselType | undefined>();
 
   useEffect(() => {
     // Shuffle questions only once when the component mounts
     setShuffledQuestions(shuffleArray([...ALL_QUESTIONS]));
   }, []);
 
+  useEffect(() => {
+    if (!api) return;
+    
+    const onSelect = () => {
+      setCurrentQuestionIndex(api.selectedScrollSnap());
+    };
+    
+    api.on('select', onSelect);
+    
+    return () => {
+      api.off('select', onSelect);
+    };
+  }, [api]);
+
+
   const handleStart = () => {
     setAssessmentState('in-progress');
-    setCurrentQuestionIndex(0);
     setAnswers({});
     setResults(null);
     // Re-shuffle questions every time the test starts for variety
-    setShuffledQuestions(shuffleArray([...ALL_QUESTIONS]));
+    const newShuffledQuestions = shuffleArray([...ALL_QUESTIONS]);
+    setShuffledQuestions(newShuffledQuestions);
+    // Use a timeout to ensure the carousel is ready before scrolling
+    setTimeout(() => {
+        setCurrentQuestionIndex(0);
+        api?.scrollTo(0, true);
+    }, 0);
   };
 
-  const handleNext = () => {
-    if (currentQuestionIndex < shuffledQuestions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
+  const handleNext = useCallback(() => {
+    if (api) {
+        api.scrollNext();
     }
-  };
+  }, [api]);
 
-  const handleAnswerChange = (answer: string) => {
+  const handleAnswerChange = (questionId: string, answer: string) => {
     setAnswers((prev) => ({
       ...prev,
-      [shuffledQuestions[currentQuestionIndex].id]: answer,
+      [questionId]: answer,
     }));
 
     // Auto-advance after a short delay for feedback
     setTimeout(() => {
         if (currentQuestionIndex < shuffledQuestions.length - 1) {
             handleNext();
-        } else {
-            // If it's the last question, we don't auto-submit,
-            // the user must click the "Finalizar" button.
         }
     }, 300);
   };
 
-  const handlePrevious = () => {
-    if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(currentQuestionIndex - 1);
+  const handlePrevious = useCallback(() => {
+    if(api) {
+        api.scrollPrev();
     }
-  };
+  }, [api]);
 
   const handleSubmit = async () => {
     if (Object.keys(answers).length !== shuffledQuestions.length) {
@@ -111,24 +131,33 @@ export default function Home() {
         return null; // Don't render anything until questions are shuffled
     }
 
-    const currentQuestion = shuffledQuestions[currentQuestionIndex];
-
     switch (assessmentState) {
       case 'not-started':
         return <AssessmentWelcome onStart={handleStart} totalQuestions={ALL_QUESTIONS.length} />;
+      
       case 'in-progress':
         return (
-          <AssessmentQuestion
-            question={currentQuestion}
-            currentQuestionIndex={currentQuestionIndex}
-            totalQuestions={shuffledQuestions.length}
-            answer={answers[currentQuestion.id] || ''}
-            onAnswerChange={handleAnswerChange}
-            onPrevious={handlePrevious}
-            onSubmit={handleSubmit}
-            isSubmitting={false}
-          />
+          <Carousel setApi={setApi} opts={{ watchDrag: true, draggable: true }}>
+            <CarouselContent>
+              {shuffledQuestions.map((question, index) => (
+                <CarouselItem key={question.id}>
+                   <AssessmentQuestion
+                    question={question}
+                    currentQuestionIndex={index}
+                    totalQuestions={shuffledQuestions.length}
+                    answer={answers[question.id] || ''}
+                    onAnswerChange={(answer) => handleAnswerChange(question.id, answer)}
+                    onPrevious={handlePrevious}
+                    onSubmit={handleSubmit}
+                    isSubmitting={false}
+                    isFirstQuestion={index === 0}
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </Carousel>
         );
+
       case 'submitting':
         return (
           <Card className="w-full max-w-md mx-auto bg-card text-card-foreground">
