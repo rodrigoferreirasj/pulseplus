@@ -11,17 +11,17 @@ export function AssessmentWelcome({ onStart }: AssessmentWelcomeProps) {
     <div className="flex animate-in fade-in duration-500">
       <Card className="w-full max-w-2xl mx-auto">
         <CardHeader className="text-center">
-          <CardTitle className="font-headline text-3xl md:text-4xl">Welcome to Your Communication Assessment</CardTitle>
+          <CardTitle className="font-headline text-3xl md:text-4xl">Teste de Quociente de Comunicação (CQ)</CardTitle>
           <CardDescription className="text-base pt-2">
-            Discover your communication style and get AI-powered feedback to help you grow.
+            Descubra seus pontos fortes e áreas para desenvolvimento na sua comunicação.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center">
           <p className="mb-6 text-muted-foreground">
-            You'll be presented with a series of common scenarios. Please respond as you naturally would. Your answers will be analyzed for both style and quality to provide personalized insights.
+            Para cada afirmativa, marque a resposta que melhor descreve seu comportamento. Seja honesto(a) para obter o resultado mais preciso.
           </p>
           <Button size="lg" onClick={onStart}>
-            Start Assessment
+            Começar Teste
             <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
         </CardContent>

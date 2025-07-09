@@ -1,74 +1,77 @@
 'use server';
 
-import { analyzeCommunicationStyle } from '@/ai/flows/analyze-communication-style';
-import { evaluateCommunicationQuality } from '@/ai/flows/evaluate-communication-quality';
 import { ASSESSMENT_QUESTIONS } from '@/lib/constants';
-import type { AggregatedResults, IndividualResult } from '@/lib/types';
+import type { AggregatedResults, DimensionScore } from '@/lib/types';
+
+const SJT_SCORES: Record<string, number> = { A: 2, B: 5, C: 4, D: 1 };
+
+function getInterpretation(score: number): DimensionScore['interpretation'] {
+  if (score >= 4.5) return 'Excelente';
+  if (score >= 3.5) return 'Bom';
+  if (score >= 2.5) return 'Razoável';
+  return 'Atenção recomendada';
+}
+
+function getSJTInterpretation(score: number): DimensionScore['interpretation'] {
+  if (score >= 23) return 'Excelente'; // Adjusted scale for total points
+  if (score >= 18) return 'Bom';
+  if (score >= 10) return 'Razoável';
+  return 'Atenção recomendada';
+}
+
 
 export async function getAssessmentResults(
   answers: Record<string, string>
 ): Promise<AggregatedResults | { error: string }> {
   try {
-    const analysisPromises = ASSESSMENT_QUESTIONS.map(async (question) => {
-      const answer = answers[question.id];
-      if (!answer) {
-        // This case should ideally be prevented by client-side validation
-        throw new Error(`No answer provided for question ${question.id}`);
-      }
-      const [styleAnalysis, qualityAnalysis] = await Promise.all([
-        analyzeCommunicationStyle({ response: answer }),
-        evaluateCommunicationQuality({ response: answer }),
-      ]);
-      return {
-        questionId: question.id,
-        questionText: question.text,
-        answer,
-        styleAnalysis,
-        qualityAnalysis,
-      };
-    });
+    const scoresByCategory: Record<string, number[]> = {};
 
-    const individualResults: IndividualResult[] = await Promise.all(analysisPromises);
-
-    // Aggregate results
-    const totalResults = individualResults.length;
-    const styleCounts: Record<string, number> = { Assertive: 0, Passive: 0, Aggressive: 0 };
-    const totalScores = { clarity: 0, conciseness: 0, coherence: 0, correctness: 0, overall: 0 };
-    
-    individualResults.forEach(result => {
-      const style = result.styleAnalysis.communicationStyle;
-      if (style in styleCounts) {
-        styleCounts[style]++;
-      } else {
-        // Handle unexpected styles, maybe initialize them
-        styleCounts[style] = 1;
+    ASSESSMENT_QUESTIONS.forEach(question => {
+      if (!scoresByCategory[question.category]) {
+        scoresByCategory[question.category] = [];
       }
       
-      totalScores.clarity += result.qualityAnalysis.clarity;
-      totalScores.conciseness += result.qualityAnalysis.conciseness;
-      totalScores.coherence += result.qualityAnalysis.coherence;
-      totalScores.correctness += result.qualityAnalysis.correctness;
-      totalScores.overall += result.qualityAnalysis.overallScore;
+      const answer = answers[question.id];
+      if (!answer) {
+        throw new Error(`No answer provided for question ${question.id}`);
+      }
+
+      let score = 0;
+      if (question.type === 'scale') {
+        score = parseInt(answer, 10);
+      } else if (question.type === 'sjt') {
+        score = SJT_SCORES[answer] || 0;
+      }
+      scoresByCategory[question.category].push(score);
     });
 
-    const dominantStyle = Object.entries(styleCounts).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+    const dimensionScores: DimensionScore[] = Object.entries(scoresByCategory).map(([category, scores]) => {
+      const sum = scores.reduce((acc, s) => acc + s, 0);
 
-    const aggregated: AggregatedResults = {
-      styleCounts,
-      averageScores: {
-        clarity: totalScores.clarity / totalResults,
-        conciseness: totalScores.conciseness / totalResults,
-        coherence: totalScores.coherence / totalResults,
-        correctness: totalScores.correctness / totalResults,
-        overall: totalScores.overall / totalResults,
-      },
-      individualResults,
-      dominantStyle,
-    };
+      if (category === 'Situações Comportamentais') {
+        // For SJT, we just sum the points
+        return {
+          dimension: category,
+          score: sum,
+          interpretation: getSJTInterpretation(sum),
+        };
+      } else {
+        // For other categories, we calculate the average
+        const average = sum / scores.length;
+        return {
+          dimension: category,
+          score: parseFloat(average.toFixed(1)),
+          interpretation: getInterpretation(average),
+        };
+      }
+    });
 
-    return aggregated;
+    const totalScore = dimensionScores.reduce((acc, ds) => acc + ds.score, 0);
+
+    return { dimensionScores, totalScore };
   } catch (e) {
     console.error('Error getting assessment results:', e);
-    return { error: 'Failed to analyze assessment. Please try again later.' };
+    const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';
+    return { error: `Failed to calculate assessment results. ${errorMessage}` };
   }
 }

@@ -48,13 +48,22 @@ export default function Home() {
   };
 
   const handleSubmit = async () => {
+    if (Object.keys(answers).length !== ASSESSMENT_QUESTIONS.length) {
+      toast({
+        variant: 'destructive',
+        title: 'Questionário Incompleto',
+        description: 'Por favor, responda todas as perguntas antes de finalizar.',
+      });
+      return;
+    }
+
     setAssessmentState('submitting');
     const assessmentData = await getAssessmentResults(answers);
 
     if ('error' in assessmentData) {
       toast({
         variant: 'destructive',
-        title: 'Analysis Failed',
+        title: 'Falha na Análise',
         description: assessmentData.error,
       });
       setAssessmentState('in-progress');
@@ -65,16 +74,18 @@ export default function Home() {
   };
 
   const renderContent = () => {
+    const currentQuestion = ASSESSMENT_QUESTIONS[currentQuestionIndex];
+
     switch (assessmentState) {
       case 'not-started':
         return <AssessmentWelcome onStart={handleStart} />;
       case 'in-progress':
         return (
           <AssessmentQuestion
-            questionText={ASSESSMENT_QUESTIONS[currentQuestionIndex].text}
+            question={currentQuestion}
             currentQuestionIndex={currentQuestionIndex}
             totalQuestions={ASSESSMENT_QUESTIONS.length}
-            answer={answers[ASSESSMENT_QUESTIONS[currentQuestionIndex].id] || ''}
+            answer={answers[currentQuestion.id] || ''}
             onAnswerChange={handleAnswerChange}
             onNext={handleNext}
             onPrevious={handlePrevious}
@@ -87,8 +98,8 @@ export default function Home() {
           <Card className="w-full max-w-md mx-auto">
             <CardContent className="p-8 flex flex-col items-center justify-center gap-4">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="text-lg font-semibold text-muted-foreground">Analyzing your responses...</p>
-                <p className="text-sm text-center text-muted-foreground">Our AI is working its magic. This may take a moment.</p>
+                <p className="text-lg font-semibold text-muted-foreground">Calculando seus resultados...</p>
+                <p className="text-sm text-center text-muted-foreground">Isso levará apenas um momento.</p>
             </CardContent>
           </Card>
         );
