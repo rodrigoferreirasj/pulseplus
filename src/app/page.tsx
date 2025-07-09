@@ -71,10 +71,8 @@ export default function Home() {
     setUserInfo(data);
     setAssessmentState('in-progress');
     setAnswers({});
-    // Re-shuffle questions every time the test starts for variety
     const newShuffledQuestions = shuffleArray([...ALL_QUESTIONS]);
     setShuffledQuestions(newShuffledQuestions);
-    // Use a timeout to ensure the carousel is ready before scrolling
     setTimeout(() => {
         setCurrentQuestionIndex(0);
         api?.scrollTo(0, true);
@@ -101,7 +99,6 @@ export default function Home() {
       [questionId]: answer,
     }));
 
-    // Auto-advance after a short delay for feedback
     setTimeout(() => {
         if (currentQuestionIndex < shuffledQuestions.length - 1) {
             handleNext();
@@ -116,6 +113,16 @@ export default function Home() {
   }, [api]);
 
   const handleSubmit = async () => {
+    if (!userInfo) {
+        toast({
+            variant: 'destructive',
+            title: 'Erro de Informação',
+            description: 'Não foi possível encontrar os dados do usuário. Por favor, reinicie o teste.',
+        });
+        setAssessmentState('collecting-info');
+        return;
+    }
+
     if (Object.keys(answers).length !== shuffledQuestions.length) {
       toast({
         variant: 'destructive',
@@ -126,7 +133,7 @@ export default function Home() {
     }
 
     setAssessmentState('submitting');
-    const assessmentData = await getAssessmentResults(answers);
+    const assessmentData = await getAssessmentResults(answers, userInfo);
 
     if ('error' in assessmentData) {
       toast({

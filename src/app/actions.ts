@@ -2,7 +2,8 @@
 'use server';
 
 import { ALL_QUESTIONS } from '@/lib/constants';
-import type { SocialStyleResultData, CQResultData, CombinedResults, StyleScores, CQDimension, CQScores, CQScore, SocialStyle } from '@/lib/types';
+import type { SocialStyleResultData, CQResultData, CombinedResults, StyleScores, CQDimension, CQScores, CQScore, SocialStyle, UserInfo } from '@/lib/types';
+import { sendResultsEmail } from '@/ai/flows/send-results-email';
 
 // =================================================================
 // Social Style Calculation Logic
@@ -53,7 +54,8 @@ function getCQSituationalRating(score: number): CQScore['rating'] {
 // Main Assessment Calculation Function
 // =================================================================
 export async function getAssessmentResults(
-  answers: Record<string, string>
+  answers: Record<string, string>,
+  userInfo: UserInfo,
 ): Promise<CombinedResults | { error: string }> {
   try {
     // ------------ Social Style Initialization ------------
@@ -78,9 +80,6 @@ export async function getAssessmentResults(
     ALL_QUESTIONS.forEach(question => {
       const answer = answers[question.id];
       if (!answer) {
-        // This check is important, but we'll rely on the frontend validation for now.
-        // For a robust backend, you'd want to handle this more gracefully.
-        // throw new Error(`No answer provided for question ${question.id}`);
         return; // Skip unanswered questions if any
       }
 
@@ -90,7 +89,6 @@ export async function getAssessmentResults(
         } else if (question.category === 'Responsividade') {
           ssScores.responsiveness.push(parseInt(answer, 10));
         } else if (question.category.startsWith('Situações Comportamentais')) {
-          // The answer is now the style itself, e.g., 'Driver', 'Analytical'
           const style = answer as SocialStyle;
           if (ssScores.styles[style] !== undefined) {
             ssScores.styles[style]++;
@@ -138,13 +136,12 @@ export async function getAssessmentResults(
         const total = scoreArr.reduce((a, b) => a + b, 0);
         
         let finalScore = 0;
-        let originalScore = 0; // Keep track of the original sum for total score calculation
+        let originalScore = 0; 
 
         if(dim === 'Situações Comportamentais (CQ)') {
             originalScore = total;
             const minPossible = 5 * 1; // 5 questions, min score 1
             const maxPossible = 5 * 5; // 5 questions, max score 5
-            // Normalize the score to a 1-5 scale
             finalScore = 1 + ((total - minPossible) * (5 - 1)) / (maxPossible - minPossible);
             finalCQScores[dim] = { score: parseFloat(finalScore.toFixed(1)), rating: getCQSituationalRating(total) };
         } else {
@@ -161,7 +158,12 @@ export async function getAssessmentResults(
     };
 
     // ------------ Combine and Return ------------
-    return { socialStyle, cq };
+    const combinedResults: CombinedResults = { socialStyle, cq };
+
+    // Fire-and-forget email sending
+    sendResultsEmail({ userInfo, results: combinedResults }).catch(console.error);
+
+    return combinedResults;
 
   } catch (e) {
     console.error('Error getting assessment results:', e);
