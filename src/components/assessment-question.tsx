@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import type { Question } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +13,7 @@ interface AssessmentQuestionProps {
   answer: string;
   onAnswerChange: (answer: string) => void;
   onPrevious: () => void;
+  onNext: () => void;
   onSubmit: () => void;
   isSubmitting: boolean;
   isFirstQuestion: boolean;
@@ -35,6 +36,7 @@ export function AssessmentQuestion({
   answer,
   onAnswerChange,
   onPrevious,
+  onNext,
   onSubmit,
   isSubmitting,
   isFirstQuestion,
@@ -125,6 +127,14 @@ export function AssessmentQuestion({
             <ArrowLeft className="mr-2 h-4 w-4" />
             Anterior
           </Button>
+          
+          {!isLastQuestion && (
+            <Button onClick={onNext} disabled={!answer}>
+              Próxima
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          )}
+
           {isLastQuestion && (
             <Button onClick={onSubmit} disabled={!answer || isSubmitting} size="lg" className="bg-green-500 hover:bg-green-600">
               <Check className="mr-2 h-4 w-4" />

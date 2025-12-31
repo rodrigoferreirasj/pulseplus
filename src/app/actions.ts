@@ -3,7 +3,7 @@
 
 import { ALL_QUESTIONS } from '@/lib/constants';
 import type { SocialStyleResultData, CQResultData, CombinedResults, StyleScores, CQDimension, CQScores, CQScore, SocialStyle, UserInfo } from '@/lib/types';
-import { sendResultsEmail } from '@/ai/flows/send-results-email';
+import emailjs from '@emailjs/browser';
 
 // =================================================================
 // Social Style Calculation Logic
@@ -47,6 +47,84 @@ function getCQSituationalRating(score: number): CQScore['rating'] {
     if (score >= 18) return 'Bom';
     if (score >= 12) return 'Razoável';
     return 'Atenção recomendada';
+}
+
+const getPortugueseStyle = (style: 'Driver' | 'Expressive' | 'Amiable' | 'Analytical' | 'Indeterminado'): string => {
+    switch(style) {
+        case 'Driver': return 'Dominante';
+        case 'Expressive': return 'Expressivo';
+        case 'Amiable': return 'Afável';
+        case 'Analytical': return 'Analítico';
+        default: return 'Indeterminado';
+    }
+}
+
+
+async function sendResultsByEmail(userInfo: UserInfo, results: CombinedResults) {
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+    const privateKey = process.env.EMAILJS_PRIVATE_KEY;
+
+    if (!serviceId || !templateId || !publicKey || !privateKey) {
+        console.error('EmailJS environment variables not configured. Email will not be sent.');
+        return;
+    }
+
+    const assessmentSummaryBlock = `
+*RESUMO DO SOCIAL STYLE*
+Estilo Dominante: ${getPortugueseStyle(results.socialStyle.dominantStyle)}
+Assertividade: ${results.socialStyle.assertivenessScore.toFixed(1)}/5
+Responsividade: ${results.socialStyle.responsivenessScore.toFixed(1)}
+Estilo Situacional: ${getPortugueseStyle(results.socialStyle.situationalStyle)}
+`;
+    
+    const assessmentDetailsBlock = `
+*DETALHES DO QUOCIENTE DE COMUNICAÇÃO (CQ)*
+${Object.entries(results.cq.scores).map(([dimension, data]) => 
+    `- ${dimension}: ${data.score.toFixed(1)}/5 (${data.rating})`
+).join('\n')}
+`;
+
+    const templateParams = {
+        user_origem: 'Assessment Pulse+',
+        user_name: `${userInfo.firstName} ${userInfo.lastName}`,
+        user_position: userInfo.role,
+        user_company: userInfo.company,
+        user_email: userInfo.email,
+        user_whatsapp: userInfo.whatsapp,
+        assessment_name: 'Perfil de Comunicação',
+        timestamp: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+        assessment_summary_block: assessmentSummaryBlock,
+        assessment_details_block: assessmentDetailsBlock,
+        assessment_tags: 'Pulse+, Assessment, SocialStyle, CQ'
+    };
+
+    try {
+        // This is a workaround to use EmailJS on the server side
+        const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                service_id: serviceId,
+                template_id: templateId,
+                user_id: publicKey,
+                accessToken: privateKey,
+                template_params: templateParams
+            }),
+        });
+
+        if (response.ok) {
+            console.log('Results email sent successfully via EmailJS!');
+        } else {
+            const errorText = await response.text();
+            console.error('Failed to send email via EmailJS:', errorText);
+        }
+    } catch (error) {
+        console.error('Error sending email:', error);
+    }
 }
 
 
@@ -161,7 +239,7 @@ export async function getAssessmentResults(
     const combinedResults: CombinedResults = { socialStyle, cq };
 
     // Fire-and-forget email sending
-    sendResultsEmail({ userInfo, results: combinedResults }).catch(console.error);
+    sendResultsByEmail(userInfo, combinedResults).catch(console.error);
 
     return combinedResults;
 

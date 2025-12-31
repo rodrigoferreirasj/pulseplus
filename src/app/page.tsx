@@ -89,9 +89,19 @@ export default function Home() {
 
   const handleNext = useCallback(() => {
     if (api) {
+        // Prevent advancing if current question is unanswered
+        const currentQuestionId = shuffledQuestions[currentQuestionIndex]?.id;
+        if (!answers[currentQuestionId]) {
+             toast({
+                variant: 'destructive',
+                title: 'Resposta Pendente',
+                description: 'Por favor, selecione uma resposta para continuar.',
+            });
+            return;
+        }
         api.scrollNext();
     }
-  }, [api]);
+  }, [api, answers, currentQuestionIndex, shuffledQuestions, toast]);
 
   const handleAnswerChange = (questionId: string, answer: string) => {
     setAnswers((prev) => ({
@@ -99,11 +109,14 @@ export default function Home() {
       [questionId]: answer,
     }));
 
-    setTimeout(() => {
-        if (currentQuestionIndex < shuffledQuestions.length - 1) {
-            handleNext();
-        }
-    }, 300);
+    // Only auto-advance if the question is not the last one
+    if (currentQuestionIndex < shuffledQuestions.length - 1) {
+        setTimeout(() => {
+            if (api) {
+                api.scrollNext();
+            }
+        }, 300);
+    }
   };
 
   const handlePrevious = useCallback(() => {
@@ -184,7 +197,7 @@ export default function Home() {
                 );
             }
             return (
-                <Carousel setApi={setApi} opts={{ watchDrag: true, draggable: true }}>
+                <Carousel setApi={setApi} opts={{ watchDrag: false, draggable: true }}>
                 <CarouselContent>
                     {shuffledQuestions.map((question, index) => (
                     <CarouselItem key={question.id}>
@@ -195,6 +208,7 @@ export default function Home() {
                         answer={answers[question.id] || ''}
                         onAnswerChange={(answer) => handleAnswerChange(question.id, answer)}
                         onPrevious={handlePrevious}
+                        onNext={handleNext}
                         onSubmit={handleSubmit}
                         isSubmitting={false}
                         isFirstQuestion={index === 0}

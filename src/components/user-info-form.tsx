@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { ArrowRight } from 'lucide-react';
 import type { UserInfo } from '@/lib/types';
+import React from 'react';
 
 interface UserInfoFormProps {
   onSubmit: (data: UserInfo) => void;
@@ -23,6 +24,25 @@ const formSchema = z.object({
   email: z.string().email({ message: 'Por favor, insira um e-mail válido.' }),
   whatsapp: z.string().min(10, { message: 'Por favor, insira um número de WhatsApp válido.' }),
 });
+
+const formatPhoneNumber = (value: string): string => {
+  if (!value) return value;
+
+  // For international numbers, just keep the '+' and digits
+  if (value.startsWith('+')) {
+    return '+' + value.replace(/[^\d]/g, '');
+  }
+
+  const phoneNumber = value.replace(/[^\d]/g, '');
+  const phoneNumberLength = phoneNumber.length;
+  
+  if (phoneNumberLength < 3) return `(${phoneNumber}`;
+  if (phoneNumberLength < 8) return `(${phoneNumber.slice(0, 2)}) ${phoneNumber.slice(2)}`;
+  if (phoneNumberLength < 11) return `(${phoneNumber.slice(0, 2)}) ${phoneNumber.slice(2, 6)}-${phoneNumber.slice(6, 10)}`;
+  
+  return `(${phoneNumber.slice(0, 2)}) ${phoneNumber.slice(2, 7)}-${phoneNumber.slice(7, 11)}`;
+};
+
 
 export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
@@ -40,6 +60,11 @@ export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
   function handleFormSubmit(values: z.infer<typeof formSchema>) {
     onSubmit(values);
   }
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatPhoneNumber(e.target.value);
+    form.setValue('whatsapp', formatted);
+  };
 
   return (
     <div className="flex animate-in fade-in duration-500">
@@ -130,7 +155,7 @@ export function UserInfoForm({ onSubmit }: UserInfoFormProps) {
                         <FormItem>
                         <FormLabel>WhatsApp</FormLabel>
                         <FormControl>
-                            <Input placeholder="(XX) XXXXX-XXXX" {...field} className="text-primary" />
+                            <Input placeholder="(XX) XXXXX-XXXX" {...field} onChange={handlePhoneChange} className="text-primary" />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
