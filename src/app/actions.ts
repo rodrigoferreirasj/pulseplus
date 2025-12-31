@@ -73,7 +73,7 @@ export async function sendResultsByEmail(userInfo: UserInfo, results: CombinedRe
 *RESUMO DO SOCIAL STYLE*
 Estilo Dominante: ${getPortugueseStyle(results.socialStyle.dominantStyle)}
 Assertividade: ${results.socialStyle.assertivenessScore.toFixed(1)}/5
-Responsividade: ${results.socialStyle.responsivenessScore.toFixed(1)}
+Responsividade: ${results.socialStyle.responsivenessScore.toFixed(1)}/5
 Estilo Situacional: ${getPortugueseStyle(results.socialStyle.situationalStyle)}
 `;
     
@@ -107,8 +107,8 @@ ${Object.entries(results.cq.scores).map(([dimension, data]) =>
             body: JSON.stringify({
                 service_id: serviceId,
                 template_id: templateId,
-                accessToken: privateKey,
-                template_params: templateParams
+                template_params: templateParams,
+                accessToken: privateKey
             }),
         });
 
@@ -248,3 +248,5 @@ export async function getAssessmentResults(
     return { error: `Failed to calculate assessment results. ${errorMessage}` };
   }
 }
+
+    
