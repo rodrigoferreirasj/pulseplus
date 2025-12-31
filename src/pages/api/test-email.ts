@@ -1,3 +1,4 @@
+
 import { sendResultsByEmail } from '@/app/actions';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import type { UserInfo, CombinedResults } from '@/lib/types';
@@ -17,7 +18,7 @@ export default async function handler(
       lastName: 'API',
       company: 'Empresa Teste',
       role: 'Testador',
-      email: 'teste@exemplo.com',
+      email: 'rodrigo@pontosfortes.com.br',
       whatsapp: '(99) 99999-9999',
     };
 

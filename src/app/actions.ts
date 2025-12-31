@@ -63,10 +63,12 @@ export async function sendResultsByEmail(userInfo: UserInfo, results: CombinedRe
     const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
     const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
     const privateKey = process.env.EMAILJS_PRIVATE_KEY;
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
     
-    if (!serviceId || !templateId || !privateKey) {
-        console.error('EmailJS environment variables not fully configured. Email will not be sent.');
-        return { success: false, error: 'EmailJS environment variables not fully configured.' };
+    if (!serviceId || !templateId || !privateKey || !publicKey) {
+        const error = 'EmailJS environment variables not fully configured. Email will not be sent.';
+        console.error(error);
+        return { success: false, error };
     }
 
     const assessmentSummaryBlock = `
@@ -101,6 +103,7 @@ ${Object.entries(results.cq.scores).map(([dimension, data]) =>
     const data = {
         service_id: serviceId,
         template_id: templateId,
+        user_id: publicKey,
         template_params: templateParams,
         accessToken: privateKey
     };
@@ -250,6 +253,3 @@ export async function getAssessmentResults(
     return { error: `Failed to calculate assessment results. ${errorMessage}` };
   }
 }
-
-    
-    
