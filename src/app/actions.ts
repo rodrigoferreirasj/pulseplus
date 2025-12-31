@@ -248,5 +248,3 @@ export async function getAssessmentResults(
     return { error: `Failed to calculate assessment results. ${errorMessage}` };
   }
 }
-
-    
