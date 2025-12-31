@@ -62,10 +62,9 @@ const getPortugueseStyle = (style: 'Driver' | 'Expressive' | 'Amiable' | 'Analyt
 export async function sendResultsByEmail(userInfo: UserInfo, results: CombinedResults) {
     const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
     const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
     const privateKey = process.env.EMAILJS_PRIVATE_KEY;
     
-    if (!serviceId || !templateId || !privateKey || !publicKey) {
+    if (!serviceId || !templateId || !privateKey) {
         console.error('EmailJS environment variables not fully configured. Email will not be sent.');
         return { success: false, error: 'EmailJS environment variables not fully configured.' };
     }
@@ -102,7 +101,6 @@ ${Object.entries(results.cq.scores).map(([dimension, data]) =>
     const data = {
         service_id: serviceId,
         template_id: templateId,
-        user_id: publicKey,
         template_params: templateParams,
         accessToken: privateKey
     };
@@ -253,4 +251,5 @@ export async function getAssessmentResults(
   }
 }
 
+    
     
