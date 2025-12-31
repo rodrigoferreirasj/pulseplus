@@ -113,7 +113,10 @@ export default function Home() {
     if (currentQuestionIndex < shuffledQuestions.length - 1) {
         setTimeout(() => {
             if (api) {
-                api.scrollNext();
+                const currentQuestion = shuffledQuestions[currentQuestionIndex];
+                if (currentQuestion.type === 'scale' || currentQuestion.type === 'sjt') {
+                    api.scrollNext();
+                }
             }
         }, 300);
     }
@@ -197,7 +200,7 @@ export default function Home() {
                 );
             }
             return (
-                <Carousel setApi={setApi} opts={{ watchDrag: false, draggable: true }}>
+                <Carousel setApi={setApi} opts={{ watchDrag: false, draggable: false }}>
                 <CarouselContent>
                     {shuffledQuestions.map((question, index) => (
                     <CarouselItem key={question.id}>
