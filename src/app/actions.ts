@@ -3,7 +3,6 @@
 
 import { ALL_QUESTIONS } from '@/lib/constants';
 import type { SocialStyleResultData, CQResultData, CombinedResults, StyleScores, CQDimension, CQScores, CQScore, SocialStyle, UserInfo } from '@/lib/types';
-import emailjs from '@emailjs/browser';
 
 // =================================================================
 // Social Style Calculation Logic
@@ -101,7 +100,6 @@ ${Object.entries(results.cq.scores).map(([dimension, data]) =>
     };
 
     try {
-        // This is a workaround to use EmailJS on the server side
         const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
             method: 'POST',
             headers: {
