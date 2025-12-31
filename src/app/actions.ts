@@ -59,7 +59,7 @@ const getPortugueseStyle = (style: 'Driver' | 'Expressive' | 'Amiable' | 'Analyt
 }
 
 
-async function sendResultsByEmail(userInfo: UserInfo, results: CombinedResults) {
+export async function sendResultsByEmail(userInfo: UserInfo, results: CombinedResults) {
     const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
     const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
     const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
@@ -67,7 +67,7 @@ async function sendResultsByEmail(userInfo: UserInfo, results: CombinedResults) 
 
     if (!serviceId || !templateId || !publicKey || !privateKey) {
         console.error('EmailJS environment variables not configured. Email will not be sent.');
-        return;
+        return { success: false, error: 'EmailJS environment variables not configured.' };
     }
 
     const assessmentSummaryBlock = `
@@ -116,12 +116,15 @@ ${Object.entries(results.cq.scores).map(([dimension, data]) =>
 
         if (response.ok) {
             console.log('Results email sent successfully via EmailJS!');
+            return { success: true };
         } else {
             const errorText = await response.text();
             console.error('Failed to send email via EmailJS:', errorText);
+            return { success: false, error: errorText };
         }
     } catch (error) {
         console.error('Error sending email:', error);
+        return { success: false, error: error instanceof Error ? error.message : 'Unknown fetch error' };
     }
 }
 
