@@ -62,11 +62,12 @@ const getPortugueseStyle = (style: 'Driver' | 'Expressive' | 'Amiable' | 'Analyt
 export async function sendResultsByEmail(userInfo: UserInfo, results: CombinedResults) {
     const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
     const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
     const privateKey = process.env.EMAILJS_PRIVATE_KEY;
-
-    if (!serviceId || !templateId || !privateKey) {
-        console.error('EmailJS environment variables not configured. Email will not be sent.');
-        return { success: false, error: 'EmailJS environment variables not configured.' };
+    
+    if (!serviceId || !templateId || !privateKey || !publicKey) {
+        console.error('EmailJS environment variables not fully configured. Email will not be sent.');
+        return { success: false, error: 'EmailJS environment variables not fully configured.' };
     }
 
     const assessmentSummaryBlock = `
@@ -98,18 +99,21 @@ ${Object.entries(results.cq.scores).map(([dimension, data]) =>
         assessment_tags: 'Pulse+, Assessment, SocialStyle, CQ'
     };
 
+    const data = {
+        service_id: serviceId,
+        template_id: templateId,
+        user_id: publicKey,
+        template_params: templateParams,
+        accessToken: privateKey
+    };
+
     try {
         const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-                service_id: serviceId,
-                template_id: templateId,
-                template_params: templateParams,
-                accessToken: privateKey
-            }),
+            body: JSON.stringify(data),
         });
 
         if (response.ok) {
@@ -248,3 +252,5 @@ export async function getAssessmentResults(
     return { error: `Failed to calculate assessment results. ${errorMessage}` };
   }
 }
+
+    
